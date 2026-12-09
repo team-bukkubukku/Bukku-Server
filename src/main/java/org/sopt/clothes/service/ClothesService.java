@@ -23,18 +23,12 @@ public class ClothesService {
 
 	@Transactional
 	public ClothesCreateResponse createClothes(ClothesCreateRequest request) {
-		ClothesCategory category;
-		try {
-			category = ClothesCategory.valueOf(request.category());
-		} catch (IllegalArgumentException exception) {
-			throw new InvalidClothesCategoryException();
-		}
-
-		Clothes clothes = clothesRepository.save(Clothes.builder()
+		Clothes clothes = clothesRepository.save(
+			Clothes.builder()
 			.name(request.name())
 			.imageKey(request.imageKey())
 			.purchaseUrl(request.purchaseLink())
-			.category(category)
+			.category(request.category())
 			.build());
 		return new ClothesCreateResponse(clothes.getId());
 	}

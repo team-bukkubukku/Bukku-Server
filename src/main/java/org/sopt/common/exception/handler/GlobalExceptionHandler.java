@@ -21,7 +21,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -79,7 +79,7 @@ public class GlobalExceptionHandler {
 		if (e.getCause() instanceof InvalidFormatException cause
 			&& cause.getTargetType() == ClothesCategory.class
 			&& cause.getPath().stream().anyMatch(
-			reference -> "category".equals(reference.getFieldName())
+			reference -> "category".equals(reference.getPropertyName())
 		)) {
 			return createResponse(org.sopt.clothes.code.ErrorCode.INVALID_CLOTHES_CATEGORY);
 		}

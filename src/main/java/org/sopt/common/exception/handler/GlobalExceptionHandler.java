@@ -1,10 +1,14 @@
 package org.sopt.common.exception.handler;
 
+import java.util.Objects;
+
+import org.sopt.clothes.entity.ClothesCategory;
 import org.sopt.common.code.ErrorCode;
 import org.sopt.common.code.ResultCode;
 import org.sopt.common.exception.BaseException;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.common.s3.exception.InvalidImageContentTypeException;
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -16,6 +20,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -47,7 +53,15 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiResponse<Void>> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-		return createResponse(ErrorCode.INVALID_INPUT_VALUE);
+		ErrorCode errorCode = ErrorCode.INVALID_INPUT_VALUE;
+
+		String message = e.getBindingResult().getFieldErrors().stream()
+			.map(DefaultMessageSourceResolvable::getDefaultMessage)
+			.filter(Objects::nonNull)
+			.findFirst()
+			.orElse(errorCode.getMessage());
+
+		return createResponse(errorCode, message);
 	}
 
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -62,6 +76,13 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<ApiResponse<Void>> handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
+		if (e.getCause() instanceof InvalidFormatException cause
+			&& cause.getTargetType() == ClothesCategory.class
+			&& cause.getPath().stream().anyMatch(
+			reference -> "category".equals(reference.getFieldName())
+		)) {
+			return createResponse(org.sopt.clothes.code.ErrorCode.INVALID_CLOTHES_CATEGORY);
+		}
 		return createResponse(ErrorCode.INVALID_REQUEST_BODY);
 	}
 
@@ -96,4 +117,9 @@ public class GlobalExceptionHandler {
 			.body(ApiResponse.failure(code));
 	}
 
+	private ResponseEntity<ApiResponse<Void>> createResponse(ResultCode code, String message) {
+		return ResponseEntity
+			.status(code.getStatus())
+			.body(ApiResponse.failure(code, message));
+	}
 }

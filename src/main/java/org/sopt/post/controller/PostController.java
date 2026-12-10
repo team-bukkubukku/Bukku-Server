@@ -26,9 +26,11 @@ public class PostController implements PostApi {
 			.body(ApiResponse.success(SuccessCode.POST_CREATED, response));
 	}
 
-	public ApiResponse<PostDetailResponse> getPostDetail(Long userId, Long postId) {
-		return ApiResponse.success(SuccessCode.POST_RETRIEVED, postDetailService.getPostDetail(userId, postId));
-	}
+	public ResponseEntity<ApiResponse<PostDetailResponse>> getPostDetail(Long userId, Long postId) {
+        PostDetailResponse response = postDetailService.getPostDetail(userId, postId);
+	    return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.POST_RETRIEVED, response));
+    }
 
 	public ResponseEntity<ApiResponse<PostLikeResponse>> likePost(Long userId, Long postId) {
 		PostLikeResponse response = likeService.likePost(userId, postId);
@@ -52,15 +54,14 @@ public class PostController implements PostApi {
 			.body(ApiResponse.success(SuccessCode.COMMENT_CREATED, response));
 	}
 
-    public ApiResponse<CommentPageResponse> getComments(
+    public ResponseEntity<ApiResponse<CommentPageResponse>> getComments(
             Long userId,
             Long postId,
             int limit,
             String cursor
     ) {
-        return ApiResponse.success(
-                SuccessCode.COMMENT_RETRIEVED,
-                commentQueryService.getComments(userId, postId, limit, cursor)
-        );
+        CommentPageResponse response = commentQueryService.getComments(userId, postId, limit, cursor);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.COMMENT_RETRIEVED, response));
     }
 }

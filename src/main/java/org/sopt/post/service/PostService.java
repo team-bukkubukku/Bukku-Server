@@ -32,13 +32,12 @@ public class PostService {
 
 	@Transactional
 	public PostCreateResponse createPost(Long authorId, PostCreateRequest request) {
-		// 사용자·대상자·옷 검증부터 게시글과 옷 연결 저장까지 하나의 트랜잭션으로 처리
-		User author = userRepository.findById(authorId)
+		User author = userRepository.findById(authorId)  // 작성자
+			.orElseThrow(() -> new BaseException(ErrorCode.USER_NOT_FOUND));
+		User targetUser = userRepository.findById(request.targetUserId())  // 옷 입힐 대상
 			.orElseThrow(() -> new BaseException(ErrorCode.USER_NOT_FOUND));
 
-		User targetUser = userRepository.findById(request.targetUserId())
-			.orElseThrow(() -> new BaseException(ErrorCode.USER_NOT_FOUND));
-		List<Clothes> clothes = findClothes(request.clothesIds());
+        List<Clothes> clothes = findClothes(request.clothesIds());
 
 		Post post = postRepository.save(Post.builder()
 			.title(request.title())
@@ -53,6 +52,7 @@ public class PostService {
 		List<PostClothes> postClothes = clothes.stream()
 			.map(item -> new PostClothes(post, item))
 			.toList();
+
 		postClothesRepository.saveAll(postClothes);
 
 		return new PostCreateResponse(post.getId());

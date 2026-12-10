@@ -53,7 +53,7 @@ public interface PostApi {
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "예상하지 못한 서버 오류",
 			content = @io.swagger.v3.oas.annotations.media.Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @io.swagger.v3.oas.annotations.media.ExampleObject(name = "서버 오류", value = "{\"status\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"예상하지 못한 서버 에러\",\"data\":null}")))
 	})
-	ApiResponse<PostDetailResponse> getPostDetail(@PathVariable("userId") Long userId, @PathVariable("postId") Long postId);
+	ResponseEntity<ApiResponse<PostDetailResponse>> getPostDetail(@PathVariable("userId") Long userId, @PathVariable("postId") Long postId);
 
 	@PostMapping("/{postId}/like")
 	@Operation(summary = "게시물 좋아요", description = "해당 게시물에 좋아요를 추가합니다. 이미 좋아요를 누른 상태라면 오류가 반환됩니다.")
@@ -110,7 +110,7 @@ public interface PostApi {
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "사용자 또는 게시물을 찾을 수 없음", content = @io.swagger.v3.oas.annotations.media.Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = {@io.swagger.v3.oas.annotations.media.ExampleObject(name = "사용자 없음", value = "{\"status\":404,\"code\":\"USER_NOT_FOUND\",\"message\":\"사용자를 찾을 수 없습니다.\",\"data\":null}"), @io.swagger.v3.oas.annotations.media.ExampleObject(name = "게시물 없음", value = "{\"status\":404,\"code\":\"POST_NOT_FOUND\",\"message\":\"게시글을 찾을 수 없습니다.\",\"data\":null}")})),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "예상하지 못한 서버 오류", content = @io.swagger.v3.oas.annotations.media.Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @io.swagger.v3.oas.annotations.media.ExampleObject(name = "서버 오류", value = "{\"status\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"예상하지 못한 서버 에러\",\"data\":null}")))
 	})
-	ApiResponse<CommentPageResponse> getComments(
+	ResponseEntity<ApiResponse<CommentPageResponse>> getComments(
 		@PathVariable("userId") Long userId,
 		@PathVariable("postId") Long postId,
 		@Parameter(description = "한 번에 가져올 댓글 수", example = "20") @RequestParam(defaultValue = "20") int limit,

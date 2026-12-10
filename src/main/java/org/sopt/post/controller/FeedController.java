@@ -1,7 +1,7 @@
 package org.sopt.post.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.sopt.common.code.SuccessCode;
+import org.sopt.post.code.SuccessCode;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.post.dto.response.FeedResponse;
 import org.sopt.post.entity.FeedPeriod;
@@ -21,9 +21,6 @@ public class FeedController implements FeedApi {
 		int limit,
 		String cursor
 	) {
-		return ApiResponse.success(
-			SuccessCode.FEED_RETRIEVED,
-			feedService.getFeed(userId, sort, period, limit, cursor)
-		);
+		return ApiResponse.success(SuccessCode.FEED_RETRIEVED, feedService.getFeed(userId, sort, period, limit, cursor));
 	}
 }

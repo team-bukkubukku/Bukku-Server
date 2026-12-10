@@ -1,7 +1,7 @@
 package org.sopt.post.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.sopt.common.code.SuccessCode;
+import org.sopt.post.code.SuccessCode;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.post.dto.request.CommentCreateRequest;
 import org.sopt.post.dto.request.PostCreateRequest;
@@ -20,38 +20,23 @@ public class PostController implements PostApi {
 	private final CommentService commentService;
     private final CommentQueryService commentQueryService;
 
-	public ResponseEntity<ApiResponse<PostCreateResponse>> createPost(
-		Long userId,
-		PostCreateRequest request
-	) {
+	public ResponseEntity<ApiResponse<PostCreateResponse>> createPost(Long userId, PostCreateRequest request) {
 		PostCreateResponse response = postService.createPost(userId, request);
 		return ResponseEntity.status(HttpStatus.CREATED)
 			.body(ApiResponse.success(SuccessCode.POST_CREATED, response));
 	}
 
-	public ApiResponse<PostDetailResponse> getPostDetail(
-		Long userId,
-		Long postId
-	) {
-		return ApiResponse.success(
-			SuccessCode.POST_RETRIEVED,
-			postDetailService.getPostDetail(userId, postId)
-		);
+	public ApiResponse<PostDetailResponse> getPostDetail(Long userId, Long postId) {
+		return ApiResponse.success(SuccessCode.POST_RETRIEVED, postDetailService.getPostDetail(userId, postId));
 	}
 
-	public ResponseEntity<ApiResponse<PostLikeResponse>> likePost(
-		Long userId,
-		Long postId
-	) {
+	public ResponseEntity<ApiResponse<PostLikeResponse>> likePost(Long userId, Long postId) {
 		PostLikeResponse response = likeService.likePost(userId, postId);
 		return ResponseEntity.status(org.sopt.post.code.SuccessCode.SUCCESS.getStatus())
 			.body(ApiResponse.success(org.sopt.post.code.SuccessCode.SUCCESS, response));
 	}
 
-	public ResponseEntity<ApiResponse<PostLikeResponse>> unlikePost(
-		Long userId,
-		Long postId
-	) {
+	public ResponseEntity<ApiResponse<PostLikeResponse>> unlikePost(Long userId, Long postId) {
 		PostLikeResponse response = likeService.unlikePost(userId, postId);
 		return ResponseEntity.status(org.sopt.post.code.SuccessCode.LIKE_DELETED.getStatus())
 			.body(ApiResponse.success(org.sopt.post.code.SuccessCode.LIKE_DELETED, response));

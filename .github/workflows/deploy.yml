@@ -73,7 +73,7 @@ jobs:
             cd /opt/bukku
             umask 077
 
-            python3 -c '
+            python3 <<'PY'
             import os
             from pathlib import Path
 
@@ -85,16 +85,20 @@ jobs:
                 "DOCKERHUB_USERNAME"
             ]
 
-            values = []
+            lines = []
+
             for key in keys:
                 value = os.environ[key]
-                if "\n" in value or "\r" in value:
-                    raise ValueError("Invalid environment variable")
-                value = value.replace("\\", "\\\\").replace("'", "\\'")
-                values.append(f"{key}={chr(39)}{value}{chr(39)}\n")
 
-            Path(".env").write_text("".join(values))
-            '
+                if "\n" in value or "\r" in value:
+                    raise ValueError(f"Invalid environment variable: {key}")
+
+                escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+                escaped = escaped.replace("$", "$$")
+                lines.append(f'{key}="{escaped}"\n')
+
+            Path(".env").write_text("".join(lines))
+            PY
 
             chmod 600 .env
 

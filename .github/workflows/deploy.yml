@@ -62,11 +62,13 @@ jobs:
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: DB_HOST,DB_NAME,DB_USERNAME,DB_PASSWORD,DOCKERHUB_USERNAME
+          envs: DB_HOST,DB_NAME,DB_USERNAME,DB_PASSWORD,DOCKERHUB_USERNAME, AWS_REGION, AWS_S3_BUCKET
           script: |
             set -eu
 
@@ -82,7 +84,9 @@ jobs:
                 "DB_NAME",
                 "DB_USERNAME",
                 "DB_PASSWORD",
-                "DOCKERHUB_USERNAME"
+                "DOCKERHUB_USERNAME",
+                "AWS_REGION",
+                "AWS_S3_BUCKET"
             ]
 
             lines = []

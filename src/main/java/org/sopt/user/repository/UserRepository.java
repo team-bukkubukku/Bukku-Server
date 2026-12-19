@@ -1,5 +1,8 @@
 package org.sopt.user.repository;
 
+import java.util.Optional;
+
+import org.sopt.auth.type.OAuthProvider;
 import org.sopt.user.entity.User;
 import org.sopt.user.entity.Department;
 import org.sopt.user.entity.Position;
@@ -14,4 +17,6 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 		String description,
 		String profileImageKey
 	);
+
+	Optional<User> findByOauthIdAndOauthProvider(String oauthId, OAuthProvider oauthProvider);
 }

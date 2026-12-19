@@ -1,5 +1,6 @@
 package org.sopt.user.entity;
 
+import org.sopt.auth.type.OAuthProvider;
 import org.sopt.common.entity.BaseEntity;
 
 import jakarta.persistence.Column;
@@ -35,6 +36,10 @@ public class User extends BaseEntity {
 	private String description;
 
 	private UserRole role;
+
+	private String oauthId;
+
+	private OAuthProvider oauthProvider;
 
 	@Builder
 	public User(String name, Position position, Department department, String profileImageKey, String description) {

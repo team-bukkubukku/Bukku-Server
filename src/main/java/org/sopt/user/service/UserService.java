@@ -4,7 +4,13 @@ import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.sopt.auth.oidc.AppleOAuthRefreshTokenExchanger;
+import org.sopt.auth.type.OAuthProvider;
+import org.sopt.user.entity.UserOAuthCredential;
+import org.sopt.user.exception.AuthorizationCodeRequiredException;
+import org.sopt.user.exception.UserNotFoundException;
 import org.sopt.user.dto.request.UserCreateRequest;
+import org.sopt.user.dto.response.TokenClaimsResult;
 import org.sopt.user.dto.response.UserCreateResponse;
 import org.sopt.user.dto.response.UserProfileResponse;
 import org.sopt.user.dto.response.UserSearchResponse;
@@ -17,6 +23,7 @@ import org.sopt.common.s3.service.ImageStorageService;
 import org.sopt.post.entity.Post;
 import org.sopt.post.repository.LikeRepository;
 import org.sopt.post.repository.PostRepository;
+import org.sopt.user.repository.UserOAuthCredentialRepository;
 import org.sopt.user.repository.UserRepository;
 import org.sopt.user.repository.UserSearchCursor;
 import jakarta.persistence.criteria.Predicate;
@@ -25,6 +32,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import lombok.RequiredArgsConstructor;
 
@@ -37,6 +45,42 @@ public class UserService {
 	private final PostRepository postRepository;
 	private final LikeRepository likeRepository;
 	private final ImageStorageService imageStorageService;
+	private final UserOAuthCredentialRepository userOAuthCredentialRepository;
+	private final AppleOAuthRefreshTokenExchanger appleOAuthRefreshTokenExchanger;
+
+	@Transactional
+	public TokenClaimsResult getTokenResult(String oauthId, OAuthProvider oAuthProvider, String authorizationCode) {
+		User user = userRepository.findByOauthIdAndOauthProvider(oauthId, oAuthProvider)
+			.orElseThrow(UserNotFoundException::new);
+
+		ensureOAuthCredential(user, authorizationCode);
+
+		return new TokenClaimsResult(user.getId(), user.getRole().name());
+	}
+
+	private void ensureOAuthCredential(User user, String authorizationCode) {
+		if (user.getOauthProvider() != OAuthProvider.APPLE) {
+			return;
+		}
+
+		if (userOAuthCredentialRepository.existsByUserId(user.getId())) {
+			return;
+		}
+
+		if (!StringUtils.hasText(authorizationCode)) {
+			throw new AuthorizationCodeRequiredException();
+		}
+
+		String refreshToken = appleOAuthRefreshTokenExchanger.exchangeForRefreshToken(
+			user.getOauthProvider(), authorizationCode);
+
+		UserOAuthCredential userOAuthCredential = UserOAuthCredential.builder()
+			.user(user)
+			.refreshToken(refreshToken)
+			.build();
+
+		userOAuthCredentialRepository.save(userOAuthCredential);
+	}
 
 	@Transactional(readOnly = true)
 	public boolean existsById(Long userId) {

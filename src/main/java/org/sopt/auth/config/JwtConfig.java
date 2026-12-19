@@ -1,7 +1,5 @@
 package org.sopt.auth.config;
 
-import java.nio.charset.StandardCharsets;
-
 import javax.crypto.SecretKey;
 
 import org.springframework.context.annotation.Bean;

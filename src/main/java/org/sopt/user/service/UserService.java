@@ -39,6 +39,11 @@ public class UserService {
 	private final ImageStorageService imageStorageService;
 
 	@Transactional(readOnly = true)
+	public boolean existsById(Long userId) {
+		return userRepository.existsById(userId);
+	}
+
+	@Transactional(readOnly = true)
 	public UserSearchResponse searchUsers(
 		String keyword,
 		String position,

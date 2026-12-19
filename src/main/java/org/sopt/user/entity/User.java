@@ -34,6 +34,8 @@ public class User extends BaseEntity {
 	@Column(columnDefinition = "TEXT")
 	private String description;
 
+	private UserRole role;
+
 	@Builder
 	public User(String name, Position position, Department department, String profileImageKey, String description) {
 		this.name = name;

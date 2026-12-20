@@ -2,6 +2,7 @@ package org.sopt.auth.jwt;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -45,7 +46,11 @@ public class JwtProcessor {
 
 	// validate()로 가져온 claims에서 UserId 추출
 	public Long extractUserId(Claims claims) {
-		return Long.parseLong(claims.getSubject());
+		try {
+			return Long.parseLong(claims.getSubject());
+		} catch (NumberFormatException e) {
+			throw new InvalidTokenException();
+		}
 	}
 
 	// TokenType 추출
@@ -91,6 +96,7 @@ public class JwtProcessor {
 		};
 
 		return Jwts.builder()
+			.id(UUID.randomUUID().toString())
 			.subject(String.valueOf(userId))
 			.issuer(jwtProperties.issuer())
 			.claim(JwtClaimKeys.TOKEN_TYPE.getKey(), tokenType.value())

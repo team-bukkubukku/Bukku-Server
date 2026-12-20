@@ -2,6 +2,7 @@ package org.sopt.auth.oidc;
 
 import org.sopt.auth.exception.OAuthAuthorizationCodeExpiredException;
 import org.sopt.auth.exception.OAuthRefreshTokenExchangeException;
+import org.sopt.auth.exception.InvalidOidcClaimsException;
 import org.sopt.auth.exception.UnsupportedOidcProviderException;
 import org.sopt.auth.oidc.dto.AppleOAuthErrorResponse;
 import org.sopt.auth.oidc.dto.OAuthTokenResponse;
@@ -23,8 +24,9 @@ public class AppleOAuthRefreshTokenExchanger {
 
 	private final AppleOAuthFormClient client;
 	private final ObjectMapper objectMapper;
+	private final OidcJwtDecoder oidcJwtDecoder;
 
-	public String exchangeForRefreshToken(OAuthProvider provider, String authorizationCode) {
+	public String exchangeForRefreshToken(OAuthProvider provider, String authorizationCode, String expectedOauthId) {
 		if (provider != OAuthProvider.APPLE) {
 			throw new UnsupportedOidcProviderException();
 		}
@@ -37,8 +39,12 @@ public class AppleOAuthRefreshTokenExchanger {
 		try {
 			OAuthTokenResponse response = client.post(client.tokenUri(), form, OAuthTokenResponse.class);
 
-			if (response == null || !StringUtils.hasText(response.refreshToken())) {
+			if (response == null || !StringUtils.hasText(response.refreshToken())
+				|| !StringUtils.hasText(response.idToken())) {
 				throw new OAuthRefreshTokenExchangeException();
+			}
+			if (!expectedOauthId.equals(oidcJwtDecoder.decodeUser(provider, response.idToken()).oauthId())) {
+				throw new InvalidOidcClaimsException();
 			}
 
 			return response.refreshToken();

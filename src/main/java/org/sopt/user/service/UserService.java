@@ -96,7 +96,7 @@ public class UserService {
 		}
 
 		String refreshToken = appleOAuthRefreshTokenExchanger.exchangeForRefreshToken(
-			user.getOauthProvider(), authorizationCode);
+			user.getOauthProvider(), authorizationCode, user.getOauthId());
 
 		UserOAuthCredential userOAuthCredential = UserOAuthCredential.builder()
 			.user(user)

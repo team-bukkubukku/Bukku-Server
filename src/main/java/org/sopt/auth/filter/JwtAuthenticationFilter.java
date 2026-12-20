@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.sopt.auth.exception.InvalidTokenException;
 import org.sopt.auth.jwt.JwtProcessor;
+import org.sopt.auth.jwt.TokenType;
 import org.sopt.auth.repository.TokenBlacklistRepository;
 import org.sopt.common.exception.BaseException;
 import org.sopt.common.util.TokenExtractor;
@@ -73,6 +74,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 				}
 
 				Claims claims = jwtProcessor.validate(accessToken);
+				if (jwtProcessor.extractTokenType(claims) != TokenType.ACCESS) {
+					throw new InvalidTokenException();
+				}
 
 				long userId = jwtProcessor.extractUserId(claims);
 				UserRole role = jwtProcessor.extractUserRole(claims);

@@ -59,20 +59,8 @@ public class AuthService {
 		if (!refreshTokenRepository.deleteIfExists(refreshToken)) {
 			throw new InvalidTokenException();
 		}
-		String newAccessToken;
-		String newRefreshToken;
-		do {
-			newAccessToken = jwtProcessor.issueAccessToken(userId, role);
-			newRefreshToken = jwtProcessor.issueRefreshToken(userId, role);
-			if (newRefreshToken.equals(refreshToken)) {
-				try {
-					Thread.sleep(50);
-				} catch (InterruptedException e) {
-					Thread.currentThread().interrupt();
-					throw new IllegalStateException("Interrupted while issuing distinct tokens", e);
-				}
-			}
-		} while (newRefreshToken.equals(refreshToken));
+		String newAccessToken = jwtProcessor.issueAccessToken(userId, role);
+		String newRefreshToken = jwtProcessor.issueRefreshToken(userId, role);
 		refreshTokenRepository.save(newRefreshToken, Duration.ofMillis(jwtProperties.refreshTokenExpiryMs()));
 		return new TokenResponse(newAccessToken, newRefreshToken);
 	}

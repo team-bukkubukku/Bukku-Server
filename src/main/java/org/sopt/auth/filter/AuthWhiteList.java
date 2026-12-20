@@ -14,7 +14,6 @@ public enum AuthWhiteList {
 
 	AUTH_HEALTH(HttpMethod.GET, "/api/v1/auth/health"),
 	SOCIAL_LOGIN(HttpMethod.POST, "/api/v1/auth/login"),
-	MEMBER_REGISTER(HttpMethod.POST, "/api/v1/member/register"),
 	TOKEN_REISSUE(HttpMethod.POST, "/api/v1/auth/reissue"),
 
 	ACTUATOR_HEALTH_CHECK(HttpMethod.GET, "/actuator/health"),

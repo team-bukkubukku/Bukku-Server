@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -47,9 +49,10 @@ public class AuthController {
 				authService.reissue(request.refreshToken())));
 	}
 
+	@SecurityRequirement(name = "bearerAuth")
 	@PostMapping(path = "/logout")
 	public ResponseEntity<ApiResponse<Void>> logout(
-		@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+		@Parameter @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
 		@Valid @RequestBody LogoutRequest request
 	) {
 		String accessToken = TokenExtractor.extract(authorization);

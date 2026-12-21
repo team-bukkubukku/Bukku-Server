@@ -5,15 +5,14 @@ import java.util.List;
 
 import org.sopt.post.entity.FeedSort;
 import org.sopt.post.entity.Post;
-import org.sopt.user.entity.Department;
 
 public interface FeedPostRepository{
-	List<Post> findVisiblePosts(
-		Long viewerId,
-		Department viewerDepartment,
-		FeedSort sort,
-		LocalDateTime popularSince,
-		FeedCursor cursor,
-		int maxResults
-	);
+	// List<Post> findVisiblePosts(
+	// 	Long viewerId,
+	// 	Department viewerDepartment,
+	// 	FeedSort sort,
+	// 	LocalDateTime popularSince,
+	// 	FeedCursor cursor,
+	// 	int maxResults
+	// );
 }

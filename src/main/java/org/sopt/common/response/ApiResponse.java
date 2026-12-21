@@ -40,4 +40,13 @@ public class ApiResponse<T> {
 			null
 		);
 	}
+
+	public static ApiResponse<Void> failure(ResultCode code, String message) {
+		return new ApiResponse<>(
+			code.getStatus().value(),
+			code.toString(),
+			message,
+			null
+		);
+	}
 }

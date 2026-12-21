@@ -5,6 +5,8 @@ import org.sopt.common.code.ResultCode;
 import org.sopt.common.exception.BaseException;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.common.s3.exception.InvalidImageContentTypeException;
+import org.springframework.context.MessageSourceResolvable;
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -17,6 +19,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -47,7 +50,11 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiResponse<Void>> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
-		return createResponse(ErrorCode.INVALID_INPUT_VALUE);
+		String message = e.getBindingResult().getFieldErrors().stream()
+			.findFirst()
+			.map(DefaultMessageSourceResolvable::getDefaultMessage)
+			.orElse(ErrorCode.INVALID_INPUT_VALUE.getMessage());
+		return createResponse(ErrorCode.INVALID_INPUT_VALUE, message);
 	}
 
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -67,12 +74,21 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(HandlerMethodValidationException.class)
 	public ResponseEntity<ApiResponse<Void>> handleHandlerMethodValidationException(HandlerMethodValidationException e) {
-		return createResponse(ErrorCode.VALIDATION_FAILED);
+		String message = e.getParameterValidationResults().stream()
+			.flatMap(result -> result.getResolvableErrors().stream())
+			.findFirst()
+			.map(MessageSourceResolvable::getDefaultMessage)
+			.orElse(ErrorCode.INVALID_INPUT_VALUE.getMessage());
+		return createResponse(ErrorCode.VALIDATION_FAILED, message);
 	}
 
 	@ExceptionHandler(ConstraintViolationException.class)
 	public ResponseEntity<ApiResponse<Void>> handleConstraintViolationException(ConstraintViolationException e) {
-		return createResponse(ErrorCode.CONSTRAINT_VIOLATION);
+		String message = e.getConstraintViolations().stream()
+			.findFirst()
+			.map(ConstraintViolation::getMessage)
+			.orElse(ErrorCode.INVALID_INPUT_VALUE.getMessage());
+		return createResponse(ErrorCode.CONSTRAINT_VIOLATION, message);
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)
@@ -96,4 +112,9 @@ public class GlobalExceptionHandler {
 			.body(ApiResponse.failure(code));
 	}
 
+	private ResponseEntity<ApiResponse<Void>> createResponse(ErrorCode code, String message) {
+		return ResponseEntity
+			.status(code.getStatus())
+			.body(ApiResponse.failure(code, message));
+	}
 }

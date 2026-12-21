@@ -1,7 +1,10 @@
 package org.sopt.user.entity;
 
+import java.time.LocalDateTime;
+
 import org.sopt.common.entity.BaseEntity;
 import org.sopt.user.converter.RefreshTokenAttributeConverter;
+import org.springframework.data.annotation.LastModifiedDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -28,4 +31,8 @@ public class UserOAuthCredential extends BaseEntity {
 	@Convert(converter = RefreshTokenAttributeConverter.class)
 	@Column(name = "refresh_token", nullable = false, length = 512)
 	private String refreshToken;
+
+	@LastModifiedDate
+	@Column(nullable = false)
+	private LocalDateTime updatedAt;
 }

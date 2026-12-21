@@ -33,7 +33,6 @@ public class ClothesService {
 		Clothes clothes = clothesRepository.save(Clothes.builder()
 			.name(request.name())
 			.imageKey(request.imageKey())
-			.purchaseUrl(request.purchaseLink())
 			.category(category)
 			.build());
 		return new ClothesCreateResponse(clothes.getId());
@@ -60,8 +59,7 @@ public class ClothesService {
 		return new ClothesListResponse.ClothesItemResponse(
 			clothes.getId(),
 			clothes.getName(),
-			imageStorageService.getImageUrl(clothes.getImageKey()),
-			clothes.getPurchaseUrl()
+			imageStorageService.getImageUrl(clothes.getImageKey())
 		);
 	}
 }

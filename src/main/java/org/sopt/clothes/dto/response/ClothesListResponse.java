@@ -9,8 +9,7 @@ public record ClothesListResponse(
 	public record ClothesItemResponse(
 		Long clothesId,
 		String name,
-		String imageUrl,
-		String purchaseLink
+		String imageUrl
 	) {
 	}
 }

@@ -7,19 +7,16 @@ import org.sopt.user.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping(path = "api/v1/users")
 @RequiredArgsConstructor
-public class UserController {
+public class UserController implements UserControllerDocs {
 	private final UserService userService;
 
-	@GetMapping(path = "/account")
+	@Override
 	public ResponseEntity<ApiResponse<UserAccountResponse>> getUserAccount(
 		@AuthenticationPrincipal Long userId
 	) {

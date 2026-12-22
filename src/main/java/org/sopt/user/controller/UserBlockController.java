@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-public class UserBlockController implements UserApi{
+public class UserBlockController implements UserBlockControllerDocs {
     private final UserBlockService userBlockService;
 
     @Override

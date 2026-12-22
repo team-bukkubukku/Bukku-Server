@@ -19,7 +19,8 @@ public enum SuccessCode implements ResultCode {
 	ACTIVITY_SUMMARY_FOUND(HttpStatus.OK, "월간 활동 요약 조회에 성공하였습니다."),
 	USER_CREATED(HttpStatus.CREATED, "프로필이 생성되었습니다."),
     USER_BLOCKED(HttpStatus.CREATED, "사용자를 차단하였습니다."),
-    USER_UNBLOCKED(HttpStatus.OK, "사용자를 차단 해제하였습니다.");
+    USER_UNBLOCKED(HttpStatus.OK, "사용자를 차단 해제하였습니다."),
+	USER_ACCOUNT_FOUND(HttpStatus.OK, "사용자 계정 정보 조회에 성공했습니다.");
 
 	private final HttpStatus status;
 	private final String message;

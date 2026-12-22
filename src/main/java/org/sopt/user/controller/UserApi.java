@@ -11,6 +11,8 @@ import org.sopt.user.dto.response.UserBlockResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -32,6 +34,17 @@ public interface UserApi {
     })
     @PostMapping(value = "/blocks", consumes = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ApiResponse<UserBlockResponse>> block(
+            @Parameter(hidden = true) Long userId,
+            @Valid @RequestBody UserBlockRequest request
+    );
+
+    @Operation(summary = "사용자 차단 해제", description = "내가 차단한 사용자의 차단을 해제합니다.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "차단 해제 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "로그인 필요")
+    })
+    @DeleteMapping("/blocks")
+    ResponseEntity<ApiResponse<Void>> unblock(
             @Parameter(hidden = true) Long userId,
             @Valid @RequestBody UserBlockRequest request
     );

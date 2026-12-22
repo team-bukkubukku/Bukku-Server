@@ -28,4 +28,15 @@ public class UserBlockController implements UserApi{
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success((SuccessCode.USER_BLOCKED), response));
     }
+
+    @Override
+    public ResponseEntity<ApiResponse<Void>> unblock(
+            @AuthenticationPrincipal Long userId,
+            UserBlockRequest request
+    ) {
+        userBlockService.unblock(userId, request.blockedUserId());
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.USER_UNBLOCKED));
+    }
 }

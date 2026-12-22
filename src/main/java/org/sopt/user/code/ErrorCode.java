@@ -19,7 +19,8 @@ public enum ErrorCode implements ResultCode {
 	AUTHORIZATION_CODE_REQUIRED(HttpStatus.BAD_REQUEST, "저장된 소셜 로그인 연동 정보가 없어 authorization_code가 필요합니다."),
 	USER_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 프로필을 생성하셨습니다."),
     CANNOT_BLOCK_SELF(HttpStatus.BAD_REQUEST, "본인은 차단할 수 없습니다."),
-    ALREADY_BLOCKED(HttpStatus.CONFLICT, "이미 차단한 사용자입니다.");
+    ALREADY_BLOCKED(HttpStatus.CONFLICT, "이미 차단한 사용자입니다."),
+    BLOCK_NOT_FOUND(HttpStatus.NOT_FOUND, "해당 사용자의 차단 내역을 찾을 수 없습니다.");
 
 	private final HttpStatus status;
 	private final String message;

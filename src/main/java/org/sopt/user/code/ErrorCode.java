@@ -17,7 +17,9 @@ public enum ErrorCode implements ResultCode {
 	UNSUPPORTED_IMAGE_FILE_EXTENSION(HttpStatus.BAD_REQUEST, "지원하지 않는 이미지 파일 확장자입니다."),
 	OAUTH_CREDENTIAL_ENCRYPTION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "소셜 로그인 자격 증명 암복호화에 실패했습니다."),
 	AUTHORIZATION_CODE_REQUIRED(HttpStatus.BAD_REQUEST, "저장된 소셜 로그인 연동 정보가 없어 authorization_code가 필요합니다."),
-	USER_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 프로필을 생성하셨습니다.");
+	USER_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 프로필을 생성하셨습니다."),
+    CANNOT_BLOCK_SELF(HttpStatus.BAD_REQUEST, "본인은 차단할 수 없습니다."),
+    ALREADY_BLOCKED(HttpStatus.CONFLICT, "이미 차단한 사용자입니다.");
 
 	private final HttpStatus status;
 	private final String message;

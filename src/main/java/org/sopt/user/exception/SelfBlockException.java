@@ -1,4 +1,8 @@
 package org.sopt.user.exception;
 
-public class SelfBlockException {
+import org.sopt.common.exception.BaseException;
+import org.sopt.user.code.ErrorCode;
+
+public class SelfBlockException extends BaseException {
+    public SelfBlockException() {super(ErrorCode.CANNOT_BLOCK_SELF);}
 }

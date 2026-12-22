@@ -5,6 +5,7 @@ import org.sopt.user.dto.response.UserBlockResponse;
 import org.sopt.user.entity.Block;
 import org.sopt.user.entity.User;
 import org.sopt.user.exception.AlreadyBlockException;
+import org.sopt.user.exception.BlockNotFound;
 import org.sopt.user.exception.SelfBlockException;
 import org.sopt.user.exception.UserNotFoundException;
 import org.sopt.user.repository.BlockRepository;
@@ -41,5 +42,14 @@ public class UserBlockService {
                 .build();
         blockRepository.save(block);
         return new UserBlockResponse(blockedeUserId);
+    }
+
+    @Transactional
+    public void unblock(Long userId, Long blockedUserId) {
+        Block block = blockRepository.findByBlockerIdAndBlockedId(userId, blockedUserId);
+        if (block == null) {
+            throw new BlockNotFound();
+        }
+        blockRepository.delete(block);
     }
 }

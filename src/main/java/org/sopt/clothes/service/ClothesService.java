@@ -1,8 +1,6 @@
 package org.sopt.clothes.service;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
@@ -45,20 +43,14 @@ public class ClothesService {
 	}
 
 	@Transactional(readOnly = true)
-	public ClothesListResponse getClothes() {
-		List<ClothesListResponse.ClothesItemResponse> top = new ArrayList<>();
-		List<ClothesListResponse.ClothesItemResponse> bottom = new ArrayList<>();
+	public ClothesListResponse getClothes(Long partyId, Long userId, ClothesCategory category) {
+		validatePartyMember(partyId, userId, "파티원만 옷장을 볼 수 있습니다.");
 
-		for (Clothes clothes : clothesRepository.findAllByOrderByIdDesc()) {
-			ClothesListResponse.ClothesItemResponse item = toResponse(clothes);
-			if (clothes.getCategory() == ClothesCategory.TOP) {
-				top.add(item);
-			} else {
-				bottom.add(item);
-			}
-		}
-
-		return new ClothesListResponse(top, bottom);
+		return new ClothesListResponse(
+			clothesRepository.findAllByPartyIdAndCategoryOrderByIdDesc(partyId, category).stream()
+				.map(this::toResponse)
+				.toList()
+		);
 	}
 
 	private ClothesCategory parseCreatableCategory(String value) {

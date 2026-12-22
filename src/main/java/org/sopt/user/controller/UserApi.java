@@ -40,8 +40,9 @@ public interface UserApi {
 
     @Operation(summary = "사용자 차단 해제", description = "내가 차단한 사용자의 차단을 해제합니다.")
     @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "차단 해제 성공"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "로그인 필요")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "차단 해제 성공"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "로그인 필요"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "차단 기록 없음")
     })
     @DeleteMapping("/blocks")
     ResponseEntity<ApiResponse<Void>> unblock(

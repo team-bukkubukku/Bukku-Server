@@ -1,4 +1,113 @@
 package org.sopt.party.controller;
 
+import org.sopt.common.response.ApiResponse;
+import org.sopt.party.dto.request.PartyCreateRequest;
+import org.sopt.party.dto.response.PartyCreateResponse;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "파티", description = "파티 관련 API")
 public interface PartyApi {
+
+    @Operation(
+        summary = "파티 생성",
+        description = "로그인한 사용자가 파티와 프로필을 함께 생성합니다. "
+            + "이후 생성된 파티 ID와 초대 코드를 반환합니다. 초대 코드는 숫자 8자리 문자열이며 만료되지 않습니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "201",
+        description = "파티 생성 성공",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON_VALUE,
+            schema = @Schema(implementation = PartyCreatedBody.class),
+            examples = @ExampleObject(name = "생성 성공", value = """
+                {
+                  "status": 201,
+                  "code": "PARTY_CREATED",
+                  "message": "파티가 성공적으로 생성되었습니다.",
+                  "data": { "partyId": 1, "invitedCode": "12345678" }
+                }
+                """)
+        )
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "400",
+        description = "요청 본문 형식 오류 또는 필수값·길이 검증 실패",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON_VALUE,
+            schema = @Schema(implementation = ErrorBody.class),
+            examples = {
+                @ExampleObject(name = "잘못된 JSON", value = """
+                    {
+                      "status": 400,
+                      "code": "INVALID_REQUEST_BODY",
+                      "message": "잘못된 요청 형식입니다.",
+                      "data": null
+                    }
+                    """)
+            }
+        )
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "401",
+        description = "로그인 필요(인증되지 않은 사용자입니다.)",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+            schema = @Schema(implementation = ErrorBody.class))
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+        responseCode = "500",
+        description = "서버 내부 오류",
+        content = @Content(
+            mediaType = MediaType.APPLICATION_JSON_VALUE,
+            schema = @Schema(implementation = ErrorBody.class),
+            examples = @ExampleObject(name = "서버 오류", value = """
+                {
+                  "status": 500,
+                  "code": "INTERNAL_SERVER_ERROR",
+                  "message": "예상하지 못한 서버 에러",
+                  "data": null
+                }
+                """)
+        )
+    )
+    @PostMapping(
+        consumes = MediaType.APPLICATION_JSON_VALUE,
+        produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseEntity<ApiResponse<PartyCreateResponse>> create(
+        @Parameter(hidden = true) Long userId,
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            required = true,
+            description = "파티 이름은 최대 20자입니다. "
+                + "닉네임은 2~10자이며 두 이미지 키도 필수입니다.",
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE,
+                schema = @Schema(implementation = PartyCreateRequest.class),
+                examples = @ExampleObject(name = "파티 생성 요청", value = """
+                    {
+                      "partyName": "부꾸부꾸 서버팟",
+                      "nickname": "이수",
+                      "profileImageKey": "profiles/1.png",
+                      "defaultCoordeImageKey": "characters/default_1.png"
+                    }
+                    """)
+            )
+        )
+        @RequestBody PartyCreateRequest request
+    );
+
+    @Schema(description = "파티 생성 성공 응답")
+    record PartyCreatedBody(int status, String code, String message, PartyCreateResponse data) {}
+
+    @Schema(description = "오류 응답")
+    record ErrorBody(int status, String code, String message, Object data) {}
 }

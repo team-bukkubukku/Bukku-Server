@@ -15,11 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@GetMapping()
-public class UserController implements UserApi{
+public class UserBlockController implements UserApi{
     private final UserBlockService userBlockService;
 
-    @
+    @Override
     public ResponseEntity<ApiResponse<UserBlockResponse>> block(
             @AuthenticationPrincipal Long userId,
             @Valid @RequestBody UserBlockRequest request

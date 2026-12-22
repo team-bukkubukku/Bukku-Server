@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 
 @Configuration
@@ -16,6 +17,10 @@ public class SwaggerConfig {
 	@Bean
 	OpenAPI openAPI() {
 		return new OpenAPI()
+			.addSecurityItem(
+				new SecurityRequirement()
+					.addList(SECURITY_SCHEME_NAME)
+			)
 			.info(new Info()
 				.title("SOPKATHON Android 2조 API")
 				.description("부꾸부꾸 서비스 API입니다.\n\n"

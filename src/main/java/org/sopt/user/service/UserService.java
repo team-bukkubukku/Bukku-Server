@@ -3,7 +3,9 @@ package org.sopt.user.service;
 import java.time.LocalDateTime;
 
 import org.sopt.auth.oidc.AppleOAuthRefreshTokenExchanger;
+import org.sopt.auth.oidc.AppleOAuthRevoker;
 import org.sopt.auth.type.OAuthProvider;
+import org.sopt.user.dto.response.UserAccountResponse;
 import org.sopt.user.entity.UserOAuthCredential;
 import org.sopt.user.exception.AuthorizationCodeRequiredException;
 import org.sopt.user.dto.response.TokenClaimsResult;
@@ -11,10 +13,12 @@ import org.sopt.user.entity.User;
 import org.sopt.user.entity.UserRole;
 import org.sopt.common.exception.BaseException;
 import org.sopt.common.s3.service.ImageStorageService;
+import org.sopt.user.exception.UserNotFoundException;
 import org.sopt.user.repository.UserOAuthCredentialRepository;
 import org.sopt.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -28,6 +32,14 @@ public class UserService {
 	private final ImageStorageService imageStorageService;
 	private final UserOAuthCredentialRepository userOAuthCredentialRepository;
 	private final AppleOAuthRefreshTokenExchanger appleOAuthRefreshTokenExchanger;
+
+	@Transactional(readOnly = true)
+	public UserAccountResponse getUserAccount(Long userId) {
+		User user = userRepository.findById(userId)
+			.orElseThrow(UserNotFoundException::new);
+
+		return UserAccountResponse.from(user);
+	}
 
 	@Transactional
 	public TokenClaimsResult getOrCreateTokenResult(

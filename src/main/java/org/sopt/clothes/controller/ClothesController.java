@@ -16,9 +16,11 @@ public class ClothesController implements ClothesApi {
 	private final ClothesService clothesService;
 
 	public ResponseEntity<ApiResponse<ClothesCreateResponse>> createClothes(
+		Long userId,
+		Long partyId,
 		ClothesCreateRequest request
 	) {
-		ClothesCreateResponse response = clothesService.createClothes(request);
+		ClothesCreateResponse response = clothesService.createClothes(partyId, userId, request);
 		return ResponseEntity.status(SuccessCode.CLOTHES_CREATED.getStatus())
 			.body(ApiResponse.success(SuccessCode.CLOTHES_CREATED, response));
 	}

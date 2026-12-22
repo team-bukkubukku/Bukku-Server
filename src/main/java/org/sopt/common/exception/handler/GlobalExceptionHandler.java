@@ -29,7 +29,7 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(BaseException.class)
 	public ResponseEntity<ApiResponse<Void>> handleBaseException(BaseException e) {
-		return createResponse(e.getErrorCode());
+		return createResponse(e.getErrorCode(), e.getMessage());
 	}
 
 	@ExceptionHandler(InvalidImageContentTypeException.class)
@@ -112,7 +112,7 @@ public class GlobalExceptionHandler {
 			.body(ApiResponse.failure(code));
 	}
 
-	private ResponseEntity<ApiResponse<Void>> createResponse(ErrorCode code, String message) {
+	private ResponseEntity<ApiResponse<Void>> createResponse(ResultCode code, String message) {
 		return ResponseEntity
 			.status(code.getStatus())
 			.body(ApiResponse.failure(code, message));

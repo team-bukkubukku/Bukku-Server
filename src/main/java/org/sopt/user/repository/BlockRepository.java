@@ -3,8 +3,8 @@ package org.sopt.user.repository;
 import org.sopt.user.entity.Block;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import java.util.Optional;
 
 public interface BlockRepository extends JpaRepository<Block, Long>, JpaSpecificationExecutor<Block> {
-     Block findByBlockerIdAndBlockedId(Long blockerId, Long blockedId);
-
+     Optional<Block> findByBlockerIdAndBlockedId(Long blockerId, Long blockedId);
 }

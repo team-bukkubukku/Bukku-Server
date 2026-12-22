@@ -32,7 +32,7 @@ public class UserBlockService {
         User blocked = userRepository.findById(blockedeUserId)
                 .orElseThrow(UserNotFoundException::new);
         // 이미 차단했는지
-        if(blockRepository.findByBlockerIdAndBlockedId(userId, blockedeUserId) != null){
+        if(blockRepository.findByBlockerIdAndBlockedId(userId, blockedeUserId).isPresent()) {
             throw new AlreadyBlockException();
         }
 
@@ -46,10 +46,8 @@ public class UserBlockService {
 
     @Transactional
     public void unblock(Long userId, Long blockedUserId) {
-        Block block = blockRepository.findByBlockerIdAndBlockedId(userId, blockedUserId);
-        if (block == null) {
-            throw new BlockNotFound();
-        }
+        Block block = blockRepository.findByBlockerIdAndBlockedId(userId, blockedUserId)
+                .orElseThrow(BlockNotFound::new);
         blockRepository.delete(block);
     }
 }

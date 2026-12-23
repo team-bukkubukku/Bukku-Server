@@ -95,7 +95,7 @@ public class PartyService {
         Party party = partyRepository.findByInviteCode(request.inviteCode())
                 .orElseThrow(PartyNotFound::new);
         // 파티는 중복 참여 안됨
-        if(partyMemberRepository.existsByUser_IdAndParty_Id(userId, party.getId())){
+        if(partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId())){
             throw new AlreadyInPartyException();
         }
         PartyMember member = partyMemberRepository.save(PartyMember.builder()

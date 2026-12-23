@@ -3,10 +3,14 @@ package org.sopt.dressroom.service;
 import java.util.List;
 
 import org.sopt.dressroom.dto.request.GuestbookCreateRequest;
+import org.sopt.dressroom.dto.request.GuestbookUpdateRequest;
 import org.sopt.dressroom.dto.response.GuestbookCreateResponse;
 import org.sopt.dressroom.dto.response.GuestbookListResponse;
+import org.sopt.dressroom.dto.response.GuestbookUpdateResponse;
 import org.sopt.dressroom.entity.Guestbook;
 import org.sopt.dressroom.exception.BlockedUserException;
+import org.sopt.dressroom.exception.GuestbookNotFoundException;
+import org.sopt.dressroom.exception.GuestbookUpdateForbiddenException;
 import org.sopt.dressroom.repository.GuestbookRepository;
 import org.sopt.party.entity.PartyMember;
 import org.sopt.party.exception.NotPartyMemberException;
@@ -60,6 +64,17 @@ public class GuestbookService {
 			.map(guestbook -> toResponse(guestbook, userId, isMine))
 			.toList();
 		return new GuestbookListResponse(isMine, guestbooks.size(), guestbooks);
+	}
+
+	@Transactional
+	public GuestbookUpdateResponse updateGuestbook(Long guestbookId, Long userId, GuestbookUpdateRequest request) {
+		Guestbook guestbook = guestbookRepository.findById(guestbookId).orElseThrow(GuestbookNotFoundException::new);
+		if (!guestbook.getAuthor().getUser().getId().equals(userId)) {
+			throw new GuestbookUpdateForbiddenException();
+		}
+
+		guestbook.updateContent(request.content());
+		return new GuestbookUpdateResponse(guestbook.getId(), guestbook.getContent());
 	}
 
 	@Transactional

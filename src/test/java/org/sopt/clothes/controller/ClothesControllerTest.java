@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.sopt.auth.config.SecurityConfig;
+import org.sopt.auth.exception.InvalidTokenException;
+import org.sopt.auth.exception.TokenExpiredException;
 import org.sopt.auth.filter.JwtAccessDeniedHandler;
 import org.sopt.auth.filter.JwtAuthenticationEntryPoint;
 import org.sopt.auth.jwt.JwtProcessor;
@@ -230,6 +232,36 @@ class ClothesControllerTest {
 			.willThrow(new IllegalStateException("DB 오류"));
 
 		expectError(list(URL + "?category=TOP", "member"), 500, "INTERNAL_SERVER_ERROR", "예상하지 못한 서버 에러");
+	}
+
+	@Test
+	@DisplayName("인증 실패 - 잘못된 토큰")
+	void requestWithInvalidToken() throws Exception {
+		given(jwtProcessor.validate("invalid")).willThrow(new InvalidTokenException());
+
+		expectError(create(URL, "invalid", VALID_BODY), 401, "INVALID_TOKEN", "유효하지 않은 토큰입니다.");
+	}
+
+	@Test
+	@DisplayName("인증 실패 - 만료된 토큰")
+	void requestWithExpiredToken() throws Exception {
+		given(jwtProcessor.validate("expired")).willThrow(new TokenExpiredException());
+
+		expectError(list(URL + "?category=TOP", "expired"), 401, "TOKEN_EXPIRED", "만료된 토큰입니다.");
+	}
+
+	@Test
+	@DisplayName("요청 실패 - 지원하지 않는 Content-Type")
+	void requestWithUnsupportedMediaType() throws Exception {
+		expectError(perform(post(URL).contentType(MediaType.TEXT_PLAIN).content(VALID_BODY), "member"),
+			415, "UNSUPPORTED_MEDIA_TYPE", "지원하지 않는 Content-Type입니다.");
+	}
+
+	@Test
+	@DisplayName("요청 실패 - 지원하지 않는 HTTP 메서드")
+	void requestWithUnsupportedMethod() throws Exception {
+		expectError(perform(put(URL).contentType(MediaType.APPLICATION_JSON).content(VALID_BODY), "member"),
+			405, "METHOD_NOT_ALLOWED", "지원하지 않는 HTTP 메서드");
 	}
 
 	private void registerToken(String token, Long userId) {

@@ -26,11 +26,11 @@ import org.sopt.common.s3.service.ImageStorageService;
 import org.sopt.party.entity.Party;
 import org.sopt.party.exception.NotPartyMemberException;
 import org.sopt.party.exception.PartyNotFoundException;
-import org.sopt.party.service.FakePartyMemberReader;
+import org.sopt.party.repository.PartyMemberRepository;
+import org.sopt.party.repository.PartyRepository;
 import org.sopt.user.entity.User;
+import org.sopt.user.repository.UserRepository;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import jakarta.persistence.EntityManager;
 
 @ExtendWith(MockitoExtension.class)
 class ClothesServiceTest {
@@ -41,17 +41,25 @@ class ClothesServiceTest {
 	@Mock
 	private ClothesRepository clothesRepository;
 	@Mock
-	private EntityManager entityManager;
+	private PartyRepository partyRepository;
+	@Mock
+	private PartyMemberRepository partyMemberRepository;
+	@Mock
+	private UserRepository userRepository;
 	private ClothesService clothesService;
 
 	@BeforeEach
 	void setUp() {
 		clothesService = new ClothesService(
 			clothesRepository,
-			new FakePartyMemberReader().addParty(PARTY_ID, MEMBER_ID),
-			new ImageStorageService(null, new S3Properties("bucket", "ap-northeast-2")),
-			entityManager
+			partyRepository,
+			partyMemberRepository,
+			userRepository,
+			new ImageStorageService(null, new S3Properties("bucket", "ap-northeast-2"))
 		);
+		lenient().when(partyRepository.existsById(PARTY_ID)).thenReturn(true);
+		lenient().when(partyMemberRepository.existsByParty_IdAndUser_IdAndLeftAtIsNull(PARTY_ID, MEMBER_ID))
+			.thenReturn(true);
 	}
 
 	@Test
@@ -59,8 +67,8 @@ class ClothesServiceTest {
 	void createClothes() {
 		Party party = Party.builder().name("파티").inviteCode("ABCD1234").build();
 		User user = User.builder().build();
-		given(entityManager.getReference(Party.class, PARTY_ID)).willReturn(party);
-		given(entityManager.getReference(User.class, MEMBER_ID)).willReturn(user);
+		given(partyRepository.getReferenceById(PARTY_ID)).willReturn(party);
+		given(userRepository.getReferenceById(MEMBER_ID)).willReturn(user);
 		given(clothesRepository.save(any(Clothes.class))).willAnswer(invocation -> {
 			Clothes clothes = invocation.getArgument(0);
 			ReflectionTestUtils.setField(clothes, "id", 6L);

@@ -25,13 +25,13 @@ import org.sopt.clothes.entity.ClothesCategory;
 import org.sopt.clothes.repository.ClothesRepository;
 import org.sopt.clothes.service.ClothesService;
 import org.sopt.common.s3.service.ImageStorageService;
-import org.sopt.party.service.FakePartyMemberReader;
+import org.sopt.party.repository.PartyMemberRepository;
+import org.sopt.party.repository.PartyRepository;
 import org.sopt.user.entity.UserRole;
+import org.sopt.user.repository.UserRepository;
 import org.sopt.user.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -42,25 +42,15 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import io.jsonwebtoken.Claims;
-import jakarta.persistence.EntityManager;
 
 @WebMvcTest(ClothesController.class)
-@Import({ClothesService.class, SecurityConfig.class, JwtAuthenticationEntryPoint.class, JwtAccessDeniedHandler.class,
-	ClothesControllerTest.FakeConfig.class})
+@Import({ClothesService.class, SecurityConfig.class, JwtAuthenticationEntryPoint.class, JwtAccessDeniedHandler.class})
 class ClothesControllerTest {
 	private static final String URL = "/api/v1/parties/1/clothes";
 	private static final String UNKNOWN_PARTY_URL = "/api/v1/parties/404/clothes";
 	private static final Long MEMBER_ID = 10L;
 	private static final Long STRANGER_ID = 99L;
 	private static final String VALID_BODY = body("블레이저", "TOP", "images/a");
-
-	@TestConfiguration
-	static class FakeConfig {
-		@Bean
-		FakePartyMemberReader partyMemberReader() {
-			return new FakePartyMemberReader().addParty(1L, MEMBER_ID);
-		}
-	}
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -69,7 +59,11 @@ class ClothesControllerTest {
 	@MockitoBean
 	private ImageStorageService imageStorageService;
 	@MockitoBean
-	private EntityManager entityManager;
+	private PartyRepository partyRepository;
+	@MockitoBean
+	private PartyMemberRepository partyMemberRepository;
+	@MockitoBean
+	private UserRepository userRepository;
 	@MockitoBean
 	private JwtProcessor jwtProcessor;
 	@MockitoBean
@@ -81,6 +75,8 @@ class ClothesControllerTest {
 	void setUp() {
 		registerToken("member", MEMBER_ID);
 		registerToken("stranger", STRANGER_ID);
+		given(partyRepository.existsById(1L)).willReturn(true);
+		given(partyMemberRepository.existsByParty_IdAndUser_IdAndLeftAtIsNull(1L, MEMBER_ID)).willReturn(true);
 	}
 
 	@Test

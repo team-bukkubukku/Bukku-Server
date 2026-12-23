@@ -31,7 +31,7 @@ public class ClothesService {
 	@Transactional
 	public ClothesCreateResponse createClothes(Long partyId, Long userId, ClothesCreateRequest request) {
 		ClothesCategory category = parseCreatableCategory(request.category());
-		validatePartyMember(partyId, userId, "파티원만 옷을 추가할 수 있습니다.");
+		validatePartyMember(partyId, userId, "파티 멤버만 옷을 추가할 수 있습니다.");
 
 		Clothes clothes = clothesRepository.save(Clothes.builder()
 			.party(partyRepository.getReferenceById(partyId))
@@ -45,7 +45,7 @@ public class ClothesService {
 
 	@Transactional(readOnly = true)
 	public ClothesListResponse getClothes(Long partyId, Long userId, ClothesCategory category) {
-		validatePartyMember(partyId, userId, "파티원만 옷장을 볼 수 있습니다.");
+		validatePartyMember(partyId, userId, "파티 멤버만 옷장을 볼 수 있습니다.");
 
 		return new ClothesListResponse(
 			clothesRepository.findAllByPartyIdAndCategoryOrderByIdDesc(partyId, category).stream()

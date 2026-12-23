@@ -142,7 +142,7 @@ class CoordieControllerTest {
 	@DisplayName("코디 생성 실패 - 같은 파티원이 아님")
 	void createCoordieByStranger() throws Exception {
 		expectError(create(URL, "stranger", VALID_BODY),
-			403, "NOT_PARTY_MEMBER", "같은 파티원에게만 코디를 만들 수 있습니다.");
+			403, "NOT_PARTY_MEMBER", "같은 파티 멤버에게만 코디를 만들 수 있습니다.");
 	}
 
 	@Test
@@ -168,7 +168,7 @@ class CoordieControllerTest {
 	@DisplayName("코디 생성 실패 - 없는 파티원")
 	void createCoordieForUnknownMember() throws Exception {
 		expectError(create(UNKNOWN_MEMBER_URL, "member", VALID_BODY),
-			404, "PARTY_MEMBER_NOT_FOUND", "존재하지 않는 파티원입니다.");
+			404, "PARTY_MEMBER_NOT_FOUND", "존재하지 않는 파티 멤버입니다.");
 	}
 
 	@Test
@@ -228,7 +228,7 @@ class CoordieControllerTest {
 	@Test
 	@DisplayName("코디 목록 조회 실패 - 같은 파티원이 아님")
 	void getCoordiesByStranger() throws Exception {
-		expectError(list(URL, "stranger"), 403, "NOT_PARTY_MEMBER", "같은 파티원의 드레스룸만 볼 수 있습니다.");
+		expectError(list(URL, "stranger"), 403, "NOT_PARTY_MEMBER", "같은 파티 멤버의 드레스룸만 볼 수 있습니다.");
 	}
 
 	@Test
@@ -242,7 +242,7 @@ class CoordieControllerTest {
 	@Test
 	@DisplayName("코디 목록 조회 실패 - 없는 파티원")
 	void getCoordiesOfUnknownMember() throws Exception {
-		expectError(list(UNKNOWN_MEMBER_URL, "member"), 404, "PARTY_MEMBER_NOT_FOUND", "존재하지 않는 파티원입니다.");
+		expectError(list(UNKNOWN_MEMBER_URL, "member"), 404, "PARTY_MEMBER_NOT_FOUND", "존재하지 않는 파티 멤버입니다.");
 	}
 
 	@Test

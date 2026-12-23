@@ -35,7 +35,7 @@ public class CoordieService {
 		PartyMember target = getActiveMember(memberId);
 		PartyMember creator = partyMemberRepository
 			.findByPartyIdAndUserIdAndLeftAtIsNull(target.getParty().getId(), userId)
-			.orElseThrow(() -> new NotPartyMemberException("같은 파티원에게만 코디를 만들 수 있습니다."));
+			.orElseThrow(() -> new NotPartyMemberException("같은 파티 멤버에게만 코디를 만들 수 있습니다."));
 		Long targetUserId = target.getUser().getId();
 		if (targetUserId.equals(userId)) {
 			throw new SelfCoordieException();
@@ -57,7 +57,7 @@ public class CoordieService {
 	public CoordieListResponse getCoordies(Long memberId, Long userId) {
 		PartyMember owner = getActiveMember(memberId);
 		if (!partyMemberRepository.existsByParty_IdAndUser_IdAndLeftAtIsNull(owner.getParty().getId(), userId)) {
-			throw new NotPartyMemberException("같은 파티원의 드레스룸만 볼 수 있습니다.");
+			throw new NotPartyMemberException("같은 파티 멤버의 드레스룸만 볼 수 있습니다.");
 		}
 		Long ownerUserId = owner.getUser().getId();
 		if (blockService.isBlockedBetween(userId, ownerUserId)) {
@@ -81,7 +81,7 @@ public class CoordieService {
 
 	private PartyMember getActiveMember(Long memberId) {
 		return partyMemberRepository.findByIdAndLeftAtIsNull(memberId)
-			.orElseThrow(() -> new PartyMemberNotFoundException("존재하지 않는 파티원입니다."));
+			.orElseThrow(() -> new PartyMemberNotFoundException("존재하지 않는 파티 멤버입니다."));
 	}
 
 	private CoordieListResponse.CoordieItemResponse toResponse(Coordie coordie, Long userId, boolean isMine) {

@@ -138,7 +138,7 @@ class ClothesControllerTest {
 	@Test
 	@DisplayName("옷 추가 실패 - 파티원이 아님")
 	void createClothesByStranger() throws Exception {
-		expectError(create(URL, "stranger", VALID_BODY), 403, "NOT_PARTY_MEMBER", "파티원만 옷을 추가할 수 있습니다.");
+		expectError(create(URL, "stranger", VALID_BODY), 403, "NOT_PARTY_MEMBER", "파티 멤버만 옷을 추가할 수 있습니다.");
 	}
 
 	@Test
@@ -215,7 +215,7 @@ class ClothesControllerTest {
 	@Test
 	@DisplayName("옷 목록 조회 실패 - 파티원이 아님")
 	void getClothesByStranger() throws Exception {
-		expectError(list(URL + "?category=TOP", "stranger"), 403, "NOT_PARTY_MEMBER", "파티원만 옷장을 볼 수 있습니다.");
+		expectError(list(URL + "?category=TOP", "stranger"), 403, "NOT_PARTY_MEMBER", "파티 멤버만 옷장을 볼 수 있습니다.");
 	}
 
 	@Test

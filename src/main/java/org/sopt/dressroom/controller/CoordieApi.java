@@ -41,10 +41,10 @@ public interface CoordieApi {
 			@ExampleObject(name = "만료된 토큰", value = "{\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"message\":\"만료된 토큰입니다.\",\"data\":null}")
 		})),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "같은 파티 멤버가 아님 또는 차단 멤버", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = {
-			@ExampleObject(name = "같은 파티 멤버가 아님", value = "{\"status\":403,\"code\":\"NOT_PARTY_MEMBER\",\"message\":\"같은 파티원에게만 코디를 만들 수 있습니다.\",\"data\":null}"),
+			@ExampleObject(name = "같은 파티 멤버가 아님", value = "{\"status\":403,\"code\":\"NOT_PARTY_MEMBER\",\"message\":\"같은 파티 멤버에게만 코디를 만들 수 있습니다.\",\"data\":null}"),
 			@ExampleObject(name = "차단 멤버", value = "{\"status\":403,\"code\":\"BLOCKED_USER\",\"message\":\"차단 관계인 사용자에게는 코디를 만들 수 없습니다.\",\"data\":null}")
 		})),
-		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "파티 멤버 없음", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "파티 멤버 없음", value = "{\"status\":404,\"code\":\"PARTY_MEMBER_NOT_FOUND\",\"message\":\"존재하지 않는 파티원입니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "파티 멤버 없음", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "파티 멤버 없음", value = "{\"status\":404,\"code\":\"PARTY_MEMBER_NOT_FOUND\",\"message\":\"존재하지 않는 파티 멤버입니다.\",\"data\":null}"))),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "서버 내부 오류", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "서버 오류", value = "{\"status\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"예상하지 못한 서버 에러\",\"data\":null}")))
 	})
 	ResponseEntity<ApiResponse<CoordieCreateResponse>> createCoordie(
@@ -65,10 +65,10 @@ public interface CoordieApi {
 			@ExampleObject(name = "만료된 토큰", value = "{\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"message\":\"만료된 토큰입니다.\",\"data\":null}")
 		})),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "같은 파티 멤버가 아님 또는 차단 멤버", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = {
-			@ExampleObject(name = "같은 파티 멤버가 아님", value = "{\"status\":403,\"code\":\"NOT_PARTY_MEMBER\",\"message\":\"같은 파티원의 드레스룸만 볼 수 있습니다.\",\"data\":null}"),
+			@ExampleObject(name = "같은 파티 멤버가 아님", value = "{\"status\":403,\"code\":\"NOT_PARTY_MEMBER\",\"message\":\"같은 파티 멤버의 드레스룸만 볼 수 있습니다.\",\"data\":null}"),
 			@ExampleObject(name = "차단 멤버", value = "{\"status\":403,\"code\":\"BLOCKED_USER\",\"message\":\"차단 관계인 사용자의 드레스룸은 볼 수 없습니다.\",\"data\":null}")
 		})),
-		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "파티 멤버 없음", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "파티 멤버 없음", value = "{\"status\":404,\"code\":\"PARTY_MEMBER_NOT_FOUND\",\"message\":\"존재하지 않는 파티원입니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "파티 멤버 없음", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "파티 멤버 없음", value = "{\"status\":404,\"code\":\"PARTY_MEMBER_NOT_FOUND\",\"message\":\"존재하지 않는 파티 멤버입니다.\",\"data\":null}"))),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "서버 내부 오류", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "서버 오류", value = "{\"status\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"예상하지 못한 서버 에러\",\"data\":null}")))
 	})
 	ResponseEntity<ApiResponse<CoordieListResponse>> getCoordies(

@@ -110,7 +110,7 @@ class ClothesServiceTest {
 	void createClothesByStranger() {
 		assertThatThrownBy(() -> clothesService.createClothes(PARTY_ID, STRANGER_ID, request("TOP")))
 			.isInstanceOf(NotPartyMemberException.class)
-			.hasMessage("파티원만 옷을 추가할 수 있습니다.");
+			.hasMessage("파티 멤버만 옷을 추가할 수 있습니다.");
 		verifyNoInteractions(clothesRepository);
 	}
 
@@ -150,7 +150,7 @@ class ClothesServiceTest {
 	void getClothesByStranger() {
 		assertThatThrownBy(() -> clothesService.getClothes(PARTY_ID, STRANGER_ID, ClothesCategory.TOP))
 			.isInstanceOf(NotPartyMemberException.class)
-			.hasMessage("파티원만 옷장을 볼 수 있습니다.");
+			.hasMessage("파티 멤버만 옷장을 볼 수 있습니다.");
 		verifyNoInteractions(clothesRepository);
 	}
 

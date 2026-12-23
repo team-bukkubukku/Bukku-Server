@@ -4,6 +4,7 @@ import org.sopt.common.response.ApiResponse;
 import org.sopt.dressroom.code.SuccessCode;
 import org.sopt.dressroom.dto.request.CoordieCreateRequest;
 import org.sopt.dressroom.dto.response.CoordieCreateResponse;
+import org.sopt.dressroom.dto.response.CoordieListResponse;
 import org.sopt.dressroom.service.CoordieService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,5 +25,12 @@ public class CoordieController implements CoordieApi {
 		CoordieCreateResponse response = coordieService.createCoordie(memberId, userId, request);
 		return ResponseEntity.status(SuccessCode.COORDIE_CREATED.getStatus())
 			.body(ApiResponse.success(SuccessCode.COORDIE_CREATED, response));
+	}
+
+	@Override
+	public ResponseEntity<ApiResponse<CoordieListResponse>> getCoordies(Long userId, Long memberId) {
+		CoordieListResponse response = coordieService.getCoordies(memberId, userId);
+		return ResponseEntity.status(SuccessCode.COORDIE_LIST_FOUND.getStatus())
+			.body(ApiResponse.success(SuccessCode.COORDIE_LIST_FOUND, response));
 	}
 }

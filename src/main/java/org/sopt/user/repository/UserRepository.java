@@ -16,5 +16,9 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 	// 	String profileImageKey
 	// );
 	//
-	Optional<User> findByOauthIdAndOauthProvider(String oauthId, OAuthProvider oauthProvider);
+	Optional<User> findByOauthIdAndOauthProviderAndDeletedAtIsNull(String oauthId, OAuthProvider oauthProvider);
+
+	Optional<User> findByIdAndDeletedAtIsNull(Long userId);
+
+	boolean existsByIdAndDeletedAtIsNull(Long userId);
 }

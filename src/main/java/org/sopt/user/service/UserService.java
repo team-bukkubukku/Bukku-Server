@@ -35,7 +35,7 @@ public class UserService {
 
 	@Transactional(readOnly = true)
 	public UserAccountResponse getUserAccount(Long userId) {
-		User user = userRepository.findById(userId)
+		User user = userRepository.findByIdAndDeletedAtIsNull(userId)
 			.orElseThrow(UserNotFoundException::new);
 
 		return UserAccountResponse.from(user);
@@ -49,7 +49,7 @@ public class UserService {
 		String authorizationCode,
 		Boolean termsAgreed)
 	{
-		User user = userRepository.findByOauthIdAndOauthProvider(oauthId, oAuthProvider)
+		User user = userRepository.findByOauthIdAndOauthProviderAndDeletedAtIsNull(oauthId, oAuthProvider)
 			.orElseGet(() -> createOAuthUser(oauthId, oAuthProvider, email, termsAgreed));
 
 		ensureOAuthCredential(user, authorizationCode);
@@ -102,7 +102,7 @@ public class UserService {
 
 	@Transactional(readOnly = true)
 	public boolean existsById(Long userId) {
-		return userRepository.existsById(userId);
+		return userRepository.existsByIdAndDeletedAtIsNull(userId);
 	}
 
 

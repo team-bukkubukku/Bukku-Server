@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/v1/parties")
 @RequiredArgsConstructor
-public class PartyController implements PartyApi {
+public class PartyController implements PartyControllerDocs {
     private final PartyService partyService;
 
     @Override

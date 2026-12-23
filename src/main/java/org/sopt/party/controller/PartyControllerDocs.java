@@ -16,7 +16,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(name = "파티", description = "파티 관련 API")
-public interface PartyApi {
+public interface PartyControllerDocs {
 
     @Operation(
         summary = "파티 생성",

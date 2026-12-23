@@ -1,7 +1,10 @@
 package org.sopt.party.exception;
 
-public class PartyNotFound extends RuntimeException {
-  public PartyNotFound(String message) {
-    super(message);
-  }
+import org.sopt.common.exception.BaseException;
+import org.sopt.party.code.ErrorCode;
+
+public class PartyNotFound extends BaseException {
+    public PartyNotFound() {
+        super(ErrorCode.PARTY_NOT_FOUND);
+    }
 }

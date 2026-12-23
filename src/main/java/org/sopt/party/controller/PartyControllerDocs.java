@@ -64,9 +64,20 @@ public interface PartyControllerDocs {
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "401",
-        description = "로그인 필요(인증되지 않은 사용자입니다.)",
-        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-            schema = @Schema(implementation = ErrorBody.class))
+        description = "로그인 필요",
+        content = @Content(
+                mediaType = MediaType.APPLICATION_JSON_VALUE,
+                schema = @Schema(implementation = ErrorBody.class),
+                examples = @ExampleObject(name="사용자 인증", value = """
+                        {
+                          "status": 401,
+                          "code": "UNAUTHORIZED",
+                          "message": "인증되지 않은 사용자입니다.",
+                          "data": null
+                        }
+                        
+                        """)
+        )
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
         responseCode = "500",
@@ -111,6 +122,7 @@ public interface PartyControllerDocs {
         )
         @RequestBody PartyCreateRequest request
     );
+
     @Operation(
             summary = "파티 목록 조회",
             description = "사용자가 현재 참여 중인 파티 목록을 조회합니다. "
@@ -155,6 +167,30 @@ public interface PartyControllerDocs {
     @GetMapping()
     ResponseEntity<ApiResponse<PartiesResponse>> getParties(@Parameter(hidden = true) Long userId);
 
+    @Operation(
+            summary = "파티 참여",
+            description = "사용자가 초대코드를 통해 파티에 참여합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "파티 참여 성공",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = PartyCreatedBody.class),
+                    examples = @ExampleObject(name = "참여 성공", value = """
+                            {
+                                "status": 201,
+                                "code": "PARTY_JOINED",
+                                "message": "파티에 참여하였습니다.",
+                                "data": {
+                                  "partyId": 1,
+                                  "partyName": "부꾸부꾸 서퍼팟",
+                                  "memberId": 2
+                                }
+                              }
+                    """)
+            )
+    )
     @PostMapping("/join")
     ResponseEntity<ApiResponse<PartyJoinResponse>> join(
             @Parameter(hidden = true) Long userId,
@@ -164,7 +200,7 @@ public interface PartyControllerDocs {
                             + "닉네임은 2~10자이며 두 이미지 키도 필수입니다.",
                     content = @Content(
                             mediaType = MediaType.APPLICATION_JSON_VALUE,
-                            schema = @Schema(implementation = PartyCreateRequest.class),
+                            schema = @Schema(implementation = PartyJoinRequest.class),
                             examples = @ExampleObject(name = "파티 생성 요청", value = """
                                     {
                                       "inviteCode": "11117777",

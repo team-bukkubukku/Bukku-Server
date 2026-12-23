@@ -56,4 +56,18 @@ public class PartyMember extends BaseEntity {
 		this.profileImageKey = profileImageKey;
 		this.defaultCoordieImageKey = defaultCoordieImageKey;
 	}
+
+	public void leave(LocalDateTime leftAt) {
+		if (this.leftAt != null) {
+			return;
+		}
+		this.leftAt = leftAt;
+		clearProfile();
+	}
+
+	public void clearProfile() {
+		this.nickname = null;
+		this.profileImageKey = null;
+		this.defaultCoordieImageKey = null;
+	}
 }

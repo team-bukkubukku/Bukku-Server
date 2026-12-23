@@ -9,6 +9,7 @@ import org.springframework.context.MessageSourceResolvable;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
@@ -29,7 +30,7 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(BaseException.class)
 	public ResponseEntity<ApiResponse<Void>> handleBaseException(BaseException e) {
-		return createResponse(e.getErrorCode());
+		return createResponse(e.getErrorCode(), e.getMessage());
 	}
 
 	@ExceptionHandler(InvalidImageContentTypeException.class)
@@ -101,6 +102,11 @@ public class GlobalExceptionHandler {
 		return createResponse(ErrorCode.METHOD_NOT_ALLOWED);
 	}
 
+	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+	public ResponseEntity<ApiResponse<Void>> handleHttpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException e) {
+		return createResponse(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
+	}
+
 	@ExceptionHandler(MissingRequestHeaderException.class)
 	public ResponseEntity<ApiResponse<Void>> handleMissingRequestHeaderException(MissingRequestHeaderException e) {
 		return createResponse(ErrorCode.MISSING_REQUEST_HEADER);
@@ -112,7 +118,7 @@ public class GlobalExceptionHandler {
 			.body(ApiResponse.failure(code));
 	}
 
-	private ResponseEntity<ApiResponse<Void>> createResponse(ErrorCode code, String message) {
+	private ResponseEntity<ApiResponse<Void>> createResponse(ResultCode code, String message) {
 		return ResponseEntity
 			.status(code.getStatus())
 			.body(ApiResponse.failure(code, message));

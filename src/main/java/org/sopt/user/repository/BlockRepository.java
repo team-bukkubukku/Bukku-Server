@@ -7,5 +7,6 @@ import java.util.Optional;
 
 public interface BlockRepository extends JpaRepository<Block, Long>, JpaSpecificationExecutor<Block> {
     Optional<Block> findByBlockerIdAndBlockedId(Long blockerId, Long blockedId);
-    long deleteByBlocker_IdOrBlocked_Id(Long blockerId, Long blockedId);
+
+    void deleteByBlocker_IdOrBlocked_Id(Long blockerId, Long blockedId);
 }

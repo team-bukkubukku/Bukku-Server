@@ -12,6 +12,7 @@ public interface PartyMemberRepository extends JpaRepository<PartyMember, Long> 
     @EntityGraph(attributePaths = "party")
     List<PartyMember> findAllByUser_IdAndLeftAtIsNullOrderByCreatedAtDescIdDesc(Long userId);
     List<PartyMember> findAllByParty_IdInAndUser_IdNotAndLeftAtIsNullOrderByCreatedAtDescIdDesc(List<Long> partyIds, Long userId);
+    boolean existsByParty_IdAndUser_IdAndLeftAtIsNull(Long partyId, Long userId);
 
 	Optional<PartyMember> findByPartyIdAndUserIdAndLeftAtIsNull(Long partyId, Long userId);
 

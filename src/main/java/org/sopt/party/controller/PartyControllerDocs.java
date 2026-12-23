@@ -170,7 +170,7 @@ public interface PartyControllerDocs {
             description = "사용자가 초대코드를 통해 파티에 참여합니다."
     )
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
-            responseCode = "200",
+            responseCode = "201",
             description = "파티 참여 성공",
             content = @Content(
                     mediaType = MediaType.APPLICATION_JSON_VALUE,

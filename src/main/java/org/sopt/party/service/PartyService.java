@@ -1,10 +1,14 @@
 package org.sopt.party.service;
 
 import org.sopt.party.dto.request.PartyCreateRequest;
+import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.response.PartiesResponse;
 import org.sopt.party.dto.response.PartyCreateResponse;
+import org.sopt.party.dto.response.PartyJoinResponse;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
+import org.sopt.party.exception.AlreadyInPartyException;
+import org.sopt.party.exception.PartyNotFound;
 import org.sopt.party.generator.InviteCodeGenerator;
 import org.sopt.party.repository.PartyMemberRepository;
 import org.sopt.party.repository.PartyRepository;
@@ -39,9 +43,9 @@ public class PartyService {
         partyMemberRepository.save(PartyMember.builder()
             .party(party)
             .user(user)
-            .nickname(request.nickname())
-            .profileImageKey(request.profileImageKey())
-            .defaultCoordieImageKey(request.defaultCoordieImageKey())
+            .nickname(request.profile().nickname())
+            .profileImageKey(request.profile().profileImageKey())
+            .defaultCoordieImageKey(request.profile().defaultCoordieImageKey())
             .build());
 
         return new PartyCreateResponse(party.getId(), party.getInviteCode());
@@ -49,9 +53,7 @@ public class PartyService {
 
     @Transactional(readOnly = true)
     public PartiesResponse getParties(Long userId) {
-        if(!userRepository.existsById(userId)){
-            throw new UserNotFoundException();
-        }
+        if(!userRepository.existsById(userId)){ throw new UserNotFoundException(); }
         // 사용자가 참여 중인 party member 리스트 조회
         List<PartyMember> myParties = partyMemberRepository.findAllByUser_IdAndLeftAtIsNullOrderByCreatedAtDescIdDesc(userId);
         if(myParties.isEmpty()){
@@ -84,5 +86,25 @@ public class PartyService {
                 .map(m -> new PartiesResponse.MemberInfo(m.getUser().getId(), m.getId(), m.getProfileImageKey()))
                 .toList();
         return new PartiesResponse.PartyInfo(party.getId(), party.getName(), me, others);
+    }
+    @Transactional
+    public PartyJoinResponse join(Long userId, PartyJoinRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(UserNotFoundException::new);
+        // 초대 코드로 파티 찾기
+        Party party = partyRepository.findByInviteCode(request.inviteCode())
+                .orElseThrow(PartyNotFound::new);
+        // 파티는 중복 참여 안됨
+        if(partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId())){
+            throw new AlreadyInPartyException();
+        }
+        PartyMember member = partyMemberRepository.save(PartyMember.builder()
+                .party(party)
+                .user(user)
+                .nickname(request.profile().nickname())
+                .profileImageKey(request.profile().profileImageKey())
+                .defaultCoordieImageKey(request.profile().defaultCoordieImageKey())
+                .build());
+        return new PartyJoinResponse(userId ,party.getName(), member.getId());
     }
 }

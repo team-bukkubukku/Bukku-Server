@@ -22,6 +22,8 @@ import org.sopt.dressroom.dto.response.CoordieListResponse;
 import org.sopt.dressroom.dto.response.CoordieListResponse.CoordieItemResponse;
 import org.sopt.dressroom.entity.Coordie;
 import org.sopt.dressroom.exception.BlockedUserException;
+import org.sopt.dressroom.exception.CoordieDeleteForbiddenException;
+import org.sopt.dressroom.exception.CoordieNotFoundException;
 import org.sopt.dressroom.exception.SelfCoordieException;
 import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.party.entity.Party;
@@ -175,6 +177,47 @@ class CoordieServiceTest {
 		assertThatThrownBy(() -> coordieService.getCoordies(1L, STRANGER_ID))
 			.isInstanceOf(NotPartyMemberException.class);
 		then(coordieRepository).shouldHaveNoInteractions();
+	}
+
+	@Test
+	@DisplayName("만든 사람이 코디를 삭제하면 이미지도 삭제한다")
+	void deleteCoordieByCreator() {
+		Coordie coordie = coordie(5L, member);
+		given(coordieRepository.findById(5L)).willReturn(Optional.of(coordie));
+
+		coordieService.deleteCoordie(5L, MEMBER_ID);
+
+		then(coordieRepository).should().delete(coordie);
+		then(imageDeletionService).should().deleteImageAfterCommit("images/a");
+	}
+
+	@Test
+	@DisplayName("받은 사람도 코디를 삭제할 수 있다")
+	void deleteCoordieByReceiver() {
+		Coordie coordie = coordie(5L, member);
+		given(coordieRepository.findById(5L)).willReturn(Optional.of(coordie));
+
+		coordieService.deleteCoordie(5L, OWNER_ID);
+
+		then(coordieRepository).should().delete(coordie);
+	}
+
+	@Test
+	@DisplayName("만들거나 받은 사람이 아니면 코디를 삭제할 수 없다")
+	void deleteCoordieByStranger() {
+		given(coordieRepository.findById(5L)).willReturn(Optional.of(coordie(5L, member)));
+
+		assertThatThrownBy(() -> coordieService.deleteCoordie(5L, STRANGER_ID))
+			.isInstanceOf(CoordieDeleteForbiddenException.class);
+		then(coordieRepository).should(never()).delete(any(Coordie.class));
+		then(imageDeletionService).shouldHaveNoInteractions();
+	}
+
+	@Test
+	@DisplayName("없는 코디는 삭제할 수 없다")
+	void deleteUnknownCoordie() {
+		assertThatThrownBy(() -> coordieService.deleteCoordie(404L, MEMBER_ID))
+			.isInstanceOf(CoordieNotFoundException.class);
 	}
 
 	private void assertBlocked() {

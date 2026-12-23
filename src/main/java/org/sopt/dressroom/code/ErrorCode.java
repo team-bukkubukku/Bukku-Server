@@ -1,0 +1,18 @@
+package org.sopt.dressroom.code;
+
+import org.sopt.common.code.ResultCode;
+import org.springframework.http.HttpStatus;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum ErrorCode implements ResultCode {
+	INVALID_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 요청 형식입니다."),
+	COORDIE_TITLE_TOO_LONG(HttpStatus.BAD_REQUEST, "코디 제목은 20자 이하여야 합니다."),
+	BLOCKED_USER(HttpStatus.FORBIDDEN, "차단 관계인 사용자입니다.");
+
+	private final HttpStatus status;
+	private final String message;
+}

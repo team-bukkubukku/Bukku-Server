@@ -4,6 +4,7 @@ import org.sopt.common.response.ApiResponse;
 import org.sopt.dressroom.code.SuccessCode;
 import org.sopt.dressroom.dto.request.GuestbookCreateRequest;
 import org.sopt.dressroom.dto.response.GuestbookCreateResponse;
+import org.sopt.dressroom.dto.response.GuestbookListResponse;
 import org.sopt.dressroom.service.GuestbookService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -24,5 +25,12 @@ public class GuestbookController implements GuestbookApi {
 		GuestbookCreateResponse response = guestbookService.createGuestbook(memberId, userId, request);
 		return ResponseEntity.status(SuccessCode.GUESTBOOK_CREATED.getStatus())
 			.body(ApiResponse.success(SuccessCode.GUESTBOOK_CREATED, response));
+	}
+
+	@Override
+	public ResponseEntity<ApiResponse<GuestbookListResponse>> getGuestbooks(Long userId, Long memberId) {
+		GuestbookListResponse response = guestbookService.getGuestbooks(memberId, userId);
+		return ResponseEntity.status(SuccessCode.GUESTBOOK_LIST_FOUND.getStatus())
+			.body(ApiResponse.success(SuccessCode.GUESTBOOK_LIST_FOUND, response));
 	}
 }

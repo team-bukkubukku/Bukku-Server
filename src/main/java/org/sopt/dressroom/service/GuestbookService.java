@@ -1,7 +1,10 @@
 package org.sopt.dressroom.service;
 
+import java.util.List;
+
 import org.sopt.dressroom.dto.request.GuestbookCreateRequest;
 import org.sopt.dressroom.dto.response.GuestbookCreateResponse;
+import org.sopt.dressroom.dto.response.GuestbookListResponse;
 import org.sopt.dressroom.entity.Guestbook;
 import org.sopt.dressroom.exception.BlockedUserException;
 import org.sopt.dressroom.repository.GuestbookRepository;
@@ -40,6 +43,25 @@ public class GuestbookService {
 		return new GuestbookCreateResponse(guestbook.getId(), guestbook.getCreatedAt());
 	}
 
+	@Transactional(readOnly = true)
+	public GuestbookListResponse getGuestbooks(Long memberId, Long userId) {
+		PartyMember owner = getActiveMember(memberId);
+		if (!partyMemberRepository.existsByParty_IdAndUser_IdAndLeftAtIsNull(owner.getParty().getId(), userId)) {
+			throw new NotPartyMemberException("같은 파티 멤버의 드레스룸만 볼 수 있습니다.");
+		}
+		Long ownerUserId = owner.getUser().getId();
+		if (blockService.isBlockedBetween(userId, ownerUserId)) {
+			throw new BlockedUserException("차단 관계인 사용자의 드레스룸은 볼 수 없습니다.");
+		}
+
+		boolean isMine = ownerUserId.equals(userId);
+		List<GuestbookListResponse.GuestbookItemResponse> guestbooks = guestbookRepository
+			.findAllVisibleByTargetId(memberId, userId).stream()
+			.map(guestbook -> toResponse(guestbook, userId, isMine))
+			.toList();
+		return new GuestbookListResponse(isMine, guestbooks.size(), guestbooks);
+	}
+
 	@Transactional
 	public void deleteReceivedGuestbooksByPartyMemberId(Long partyMemberId) {
 		guestbookRepository.deleteByTargetId(partyMemberId);
@@ -48,5 +70,19 @@ public class GuestbookService {
 	private PartyMember getActiveMember(Long memberId) {
 		return partyMemberRepository.findByIdAndLeftAtIsNull(memberId)
 			.orElseThrow(() -> new PartyMemberNotFoundException("존재하지 않는 파티 멤버입니다."));
+	}
+
+	private GuestbookListResponse.GuestbookItemResponse toResponse(Guestbook guestbook, Long userId, boolean isMine) {
+		PartyMember author = guestbook.getAuthor();
+		boolean isAuthor = author.getUser().getId().equals(userId);
+		return new GuestbookListResponse.GuestbookItemResponse(
+			guestbook.getId(),
+			author.getId(),
+			author.getNickname(),
+			guestbook.getContent(),
+			isAuthor,
+			isAuthor || isMine,
+			guestbook.getCreatedAt()
+		);
 	}
 }

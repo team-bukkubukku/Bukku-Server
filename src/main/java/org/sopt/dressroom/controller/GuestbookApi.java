@@ -3,9 +3,11 @@ package org.sopt.dressroom.controller;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.dressroom.dto.request.GuestbookCreateRequest;
 import org.sopt.dressroom.dto.response.GuestbookCreateResponse;
+import org.sopt.dressroom.dto.response.GuestbookListResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -48,5 +50,28 @@ public interface GuestbookApi {
 		@Parameter(hidden = true) @AuthenticationPrincipal Long userId,
 		@Parameter(description = "방명록을 받는 파티 멤버 ID", example = "1") @PathVariable Long memberId,
 		@Valid @RequestBody GuestbookCreateRequest request
+	);
+
+	@GetMapping("/members/{memberId}/guestbooks")
+	@SecurityRequirement(name = "bearerAuth")
+	@Operation(summary = "방명록 목록 조회", description = "파티 멤버가 받은 방명록을 최신순으로 조회합니다. 차단 멤버의 드레스룸은 볼 수 없고, 차단 멤버가 쓴 방명록은 목록과 총 개수에서 제외됩니다.")
+	@ApiResponses({
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "방명록 목록 조회 성공", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "방명록 목록", value = "{\"status\":200,\"code\":\"GUESTBOOK_LIST_FOUND\",\"message\":\"방명록 목록 조회에 성공했습니다.\",\"data\":{\"isMine\":false,\"totalCount\":1,\"guestbooks\":[{\"guestbookId\":2,\"authorMemberId\":3,\"authorName\":\"이서연\",\"content\":\"오늘 스타일 너무 멋져요!\",\"isEditable\":true,\"isDeletable\":true,\"createdAt\":\"2026-12-20T18:30:00\"}]}}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "잘못된 요청", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "잘못된 요청", value = "{\"status\":400,\"code\":\"INVALID_REQUEST\",\"message\":\"잘못된 요청 형식입니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "인증 실패", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = {
+			@ExampleObject(name = "토큰 없음", value = "{\"status\":401,\"code\":\"UNAUTHORIZED\",\"message\":\"인증되지 않은 사용자입니다.\",\"data\":null}"),
+			@ExampleObject(name = "잘못된 토큰", value = "{\"status\":401,\"code\":\"INVALID_TOKEN\",\"message\":\"유효하지 않은 토큰입니다.\",\"data\":null}"),
+			@ExampleObject(name = "만료된 토큰", value = "{\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"message\":\"만료된 토큰입니다.\",\"data\":null}")
+		})),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "같은 파티 멤버가 아님 또는 차단 멤버", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = {
+			@ExampleObject(name = "같은 파티 멤버가 아님", value = "{\"status\":403,\"code\":\"NOT_PARTY_MEMBER\",\"message\":\"같은 파티 멤버의 드레스룸만 볼 수 있습니다.\",\"data\":null}"),
+			@ExampleObject(name = "차단 멤버", value = "{\"status\":403,\"code\":\"BLOCKED_USER\",\"message\":\"차단 관계인 사용자의 드레스룸은 볼 수 없습니다.\",\"data\":null}")
+		})),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "파티 멤버 없음", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "파티 멤버 없음", value = "{\"status\":404,\"code\":\"PARTY_MEMBER_NOT_FOUND\",\"message\":\"존재하지 않는 파티 멤버입니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "서버 내부 오류", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "서버 오류", value = "{\"status\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"예상하지 못한 서버 에러\",\"data\":null}")))
+	})
+	ResponseEntity<ApiResponse<GuestbookListResponse>> getGuestbooks(
+		@Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+		@Parameter(description = "드레스룸 주인의 파티 멤버 ID", example = "1") @PathVariable Long memberId
 	);
 }

@@ -12,4 +12,8 @@ public enum ClothesCategory {
 	SHOES("신발");
 
 	private final String label;
+
+	public boolean isCreatable() {
+		return this != SHOES;
+	}
 }

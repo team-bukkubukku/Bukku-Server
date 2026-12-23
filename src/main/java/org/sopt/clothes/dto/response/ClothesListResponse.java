@@ -2,10 +2,7 @@ package org.sopt.clothes.dto.response;
 
 import java.util.List;
 
-public record ClothesListResponse(
-	List<ClothesItemResponse> top,
-	List<ClothesItemResponse> bottom
-) {
+public record ClothesListResponse(List<ClothesItemResponse> clothes) {
 	public record ClothesItemResponse(
 		Long clothesId,
 		String name,

@@ -14,6 +14,11 @@ public class BaseException extends RuntimeException {
 		this.errorCode = errorCode;
 	}
 
+	protected BaseException(ResultCode errorCode, String message) {
+		super(message);
+		this.errorCode = errorCode;
+	}
+
 	protected BaseException(ResultCode code, Throwable cause) {
 		super(code.getMessage(), cause);
 		this.errorCode = code;

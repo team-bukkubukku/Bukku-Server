@@ -59,4 +59,12 @@ public class User extends BaseEntity {
 		this.email = email;
 		this.termsAgreedAt = termsAgreedAt;
 	}
+
+	public void withdraw(LocalDateTime deletedAt) {
+		this.deletedAt = deletedAt;
+		this.oauthId = null;
+		this.oauthProvider = null;
+		this.email = null;
+		this.termsAgreedAt = null;
+	}
 }

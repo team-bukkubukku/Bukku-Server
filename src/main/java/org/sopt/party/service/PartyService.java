@@ -2,12 +2,14 @@ package org.sopt.party.service;
 
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
+import org.sopt.party.dto.response.InviteCodeResponse;
 import org.sopt.party.dto.response.PartiesResponse;
 import org.sopt.party.dto.response.PartyCreateResponse;
 import org.sopt.party.dto.response.PartyJoinResponse;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
 import org.sopt.party.exception.AlreadyInPartyException;
+import org.sopt.party.exception.PartyMemberNotFoundException;
 import org.sopt.party.exception.PartyNotFound;
 import org.sopt.party.generator.InviteCodeGenerator;
 import org.sopt.party.repository.PartyMemberRepository;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -106,5 +109,15 @@ public class PartyService {
                 .defaultCoordieImageKey(request.profile().defaultCoordieImageKey())
                 .build());
         return new PartyJoinResponse(userId ,party.getName(), member.getId());
+    }
+    @Transactional(readOnly = true)
+    public InviteCodeResponse getInviteCode(Long userId, Long partyId) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){
+            throw new UserNotFoundException();
+        }
+        PartyMember member = partyMemberRepository.findByParty_IdAndUser_IdAndLeftAtIsNull(partyId, userId)
+                .orElseThrow(PartyMemberNotFoundException::new);
+        return new InviteCodeResponse(member.getParty().getInviteCode());
+
     }
 }

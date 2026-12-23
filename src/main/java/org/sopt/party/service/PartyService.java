@@ -35,7 +35,7 @@ public class PartyService {
 
     @Transactional
     public PartyCreateResponse create(Long userId, PartyCreateRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdAndDeletedAtIsNull(userId)
             .orElseThrow(UserNotFoundException::new);
 
         Party party = partyRepository.save(Party.builder()
@@ -56,7 +56,7 @@ public class PartyService {
 
     @Transactional(readOnly = true)
     public PartiesResponse getParties(Long userId) {
-        if(!userRepository.existsById(userId)){ throw new UserNotFoundException(); }
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
         // 사용자가 참여 중인 party member 리스트 조회
         List<PartyMember> myParties = partyMemberRepository.findAllByUser_IdAndLeftAtIsNullOrderByCreatedAtDescIdDesc(userId);
         if(myParties.isEmpty()){
@@ -92,7 +92,7 @@ public class PartyService {
     }
     @Transactional
     public PartyJoinResponse join(Long userId, PartyJoinRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdAndDeletedAtIsNull(userId)
                 .orElseThrow(UserNotFoundException::new);
         // 초대 코드로 파티 찾기
         Party party = partyRepository.findByInviteCode(request.inviteCode())
@@ -108,13 +108,11 @@ public class PartyService {
                 .profileImageKey(request.profile().profileImageKey())
                 .defaultCoordieImageKey(request.profile().defaultCoordieImageKey())
                 .build());
-        return new PartyJoinResponse(userId ,party.getName(), member.getId());
+        return new PartyJoinResponse(party.getId(),party.getName(), member.getId());
     }
     @Transactional(readOnly = true)
     public InviteCodeResponse getInviteCode(Long userId, Long partyId) {
-        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){
-            throw new UserNotFoundException();
-        }
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
         PartyMember member = partyMemberRepository.findByParty_IdAndUser_IdAndLeftAtIsNull(partyId, userId)
                 .orElseThrow(PartyMemberNotFoundException::new);
         return new InviteCodeResponse(member.getParty().getInviteCode());

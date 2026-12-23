@@ -37,7 +37,7 @@ public class PartyService {
             .user(user)
             .nickname(request.nickname())
             .profileImageKey(request.profileImageKey())
-            .defaultCoordieImageKey(request.defaultCoordeImageKey())
+            .defaultCoordieImageKey(request.defaultCoordieImageKey())
             .build());
 
         return new PartyCreateResponse(party.getId(), party.getInviteCode());

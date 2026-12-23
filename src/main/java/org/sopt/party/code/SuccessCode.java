@@ -1,0 +1,15 @@
+package org.sopt.party.code;
+
+import org.sopt.common.code.ResultCode;
+import org.springframework.http.HttpStatus;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum SuccessCode implements ResultCode {
+    PARTY_CREATED(HttpStatus.CREATED, "파티가 성공적으로 생성되었습니다.");
+
+    private final HttpStatus status;
+    private final String message;
+}

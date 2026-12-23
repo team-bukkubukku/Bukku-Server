@@ -1,0 +1,32 @@
+package org.sopt.party.controller;
+
+import jakarta.validation.Valid;
+import org.sopt.common.response.ApiResponse;
+import org.sopt.party.code.SuccessCode;
+import org.sopt.party.dto.request.PartyCreateRequest;
+import org.sopt.party.dto.response.PartyCreateResponse;
+import org.sopt.party.service.PartyService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/v1/parties")
+@RequiredArgsConstructor
+public class PartyController implements PartyControllerDocs {
+    private final PartyService partyService;
+
+    @Override
+    public ResponseEntity<ApiResponse<PartyCreateResponse>> create(
+        @AuthenticationPrincipal Long userId,
+        @Valid @RequestBody PartyCreateRequest request
+    ) {
+        PartyCreateResponse response = partyService.create(userId, request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+            .body(ApiResponse.success(SuccessCode.PARTY_CREATED, response));
+    }
+}

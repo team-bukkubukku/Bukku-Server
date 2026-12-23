@@ -7,4 +7,8 @@ public class PartyMemberNotFoundException extends BaseException {
 	public PartyMemberNotFoundException() {
 		super(ErrorCode.PARTY_MEMBER_NOT_FOUND);
 	}
+
+	public PartyMemberNotFoundException(String message) {
+		super(ErrorCode.PARTY_MEMBER_NOT_FOUND, message);
+	}
 }

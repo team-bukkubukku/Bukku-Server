@@ -138,13 +138,13 @@ class ClothesControllerTest {
 	@Test
 	@DisplayName("옷 추가 실패 - 파티원이 아님")
 	void createClothesByStranger() throws Exception {
-		expectError(create(URL, "stranger", VALID_BODY), 403, "NOT_PARTY_MEMBER", "파티원만 옷을 추가할 수 있습니다.");
+		expectError(create(URL, "stranger", VALID_BODY), 403, "NOT_PARTY_MEMBER", "파티 멤버만 옷을 추가할 수 있습니다.");
 	}
 
 	@Test
 	@DisplayName("옷 추가 실패 - 없는 파티")
 	void createClothesWithUnknownParty() throws Exception {
-		expectError(create(UNKNOWN_PARTY_URL, "member", VALID_BODY), 404, "PARTY_NOT_FOUND", "존재하지 않는 파티입니다.");
+		expectError(create(UNKNOWN_PARTY_URL, "member", VALID_BODY), 404, "PARTY_NOT_FOUND", "해당 파티를 찾을 수 없습니다.");
 	}
 
 	@Test
@@ -215,14 +215,14 @@ class ClothesControllerTest {
 	@Test
 	@DisplayName("옷 목록 조회 실패 - 파티원이 아님")
 	void getClothesByStranger() throws Exception {
-		expectError(list(URL + "?category=TOP", "stranger"), 403, "NOT_PARTY_MEMBER", "파티원만 옷장을 볼 수 있습니다.");
+		expectError(list(URL + "?category=TOP", "stranger"), 403, "NOT_PARTY_MEMBER", "파티 멤버만 옷장을 볼 수 있습니다.");
 	}
 
 	@Test
 	@DisplayName("옷 목록 조회 실패 - 없는 파티")
 	void getClothesWithUnknownParty() throws Exception {
 		expectError(list(UNKNOWN_PARTY_URL + "?category=TOP", "member"),
-			404, "PARTY_NOT_FOUND", "존재하지 않는 파티입니다.");
+			404, "PARTY_NOT_FOUND", "해당 파티를 찾을 수 없습니다.");
 	}
 
 	@Test

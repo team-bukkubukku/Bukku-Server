@@ -2,12 +2,13 @@ package org.sopt.party.controller;
 
 import org.sopt.common.response.ApiResponse;
 import org.sopt.party.dto.request.PartyCreateRequest;
+import org.sopt.party.dto.response.PartiesResponse;
 import org.sopt.party.dto.response.PartyCreateResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -87,7 +88,7 @@ public interface PartyControllerDocs {
         @Parameter(hidden = true) Long userId,
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             required = true,
-            description = "파티 이름은 최대 20자입니다. "
+            description = "파티 이름은 1~20자입니다. "
                 + "닉네임은 2~10자이며 두 이미지 키도 필수입니다.",
             content = @Content(
                 mediaType = MediaType.APPLICATION_JSON_VALUE,
@@ -97,12 +98,57 @@ public interface PartyControllerDocs {
                       "partyName": "부꾸부꾸 서버팟",
                       "nickname": "이수",
                       "profileImageKey": "profiles/1.png",
-                      "defaultCoordeImageKey": "characters/default_1.png"
+                      "defaultCoordieImageKey": "characters/default_1.png"
                     }
                     """)
             )
         )
         @RequestBody PartyCreateRequest request
+    );
+    @Operation(
+            summary = "파티 목록 조회",
+            description = "사용자가 현재 참여 중인 파티 목록을 조회합니다. "
+                    + "단, 참여하고 있는 파티가 없을 경우에는 빈 배열을 반환합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "파티 조회 성공",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = PartyCreatedBody.class),
+                    examples = @ExampleObject(name = "조회 성공", value = """
+                            {
+                               "status": 200,
+                               "code": "PARTIES_RETRIEVED",
+                               "message": "파티 목록이 성공적으로 조회되었습니다.",
+                               "data": {
+                                 "parties": [
+                                   {
+                                     "partyId": 1,
+                                     "partyName": "부꾸부꾸 서버팟",
+                                     "me": {
+                                       "userId": 1,
+                                       "memberId": 1,
+                                       "nickname": "이수",
+                                       "profileImageKey": "example/1.png"
+                                     },
+                                     "members": [
+                                       {
+                                         "userId": 2,
+                                         "memberId": 2,
+                                         "profileImageKey": "example/2.png"
+                                       }
+                                     ]
+                                   }
+                                 ]
+                               }
+                             }
+                """)
+            )
+    )
+    @GetMapping()
+    ResponseEntity<ApiResponse<PartiesResponse>> getParties(
+            @Parameter(hidden = true) Long userId
     );
 
     @Schema(description = "파티 생성 성공 응답")

@@ -9,6 +9,7 @@ import org.sopt.dressroom.dto.response.CoordieCreateResponse;
 import org.sopt.dressroom.dto.response.CoordieListResponse;
 import org.sopt.dressroom.entity.Coordie;
 import org.sopt.dressroom.exception.BlockedUserException;
+import org.sopt.dressroom.exception.SelfCoordieException;
 import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.party.entity.PartyMember;
 import org.sopt.party.exception.NotPartyMemberException;
@@ -35,7 +36,11 @@ public class CoordieService {
 		PartyMember creator = partyMemberRepository
 			.findByPartyIdAndUserIdAndLeftAtIsNull(target.getParty().getId(), userId)
 			.orElseThrow(() -> new NotPartyMemberException("같은 파티원에게만 코디를 만들 수 있습니다."));
-		if (blockService.isBlockedBetween(userId, target.getUser().getId())) {
+		Long targetUserId = target.getUser().getId();
+		if (targetUserId.equals(userId)) {
+			throw new SelfCoordieException();
+		}
+		if (blockService.isBlockedBetween(userId, targetUserId)) {
 			throw new BlockedUserException("차단 관계인 사용자에게는 코디를 만들 수 없습니다.");
 		}
 

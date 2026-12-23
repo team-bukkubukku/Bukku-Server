@@ -146,6 +146,16 @@ class CoordieControllerTest {
 	}
 
 	@Test
+	@DisplayName("코디 생성 실패 - 본인에게 생성")
+	void createCoordieForMyself() throws Exception {
+		registerToken("owner", OWNER_ID);
+		given(partyMemberRepository.findByPartyIdAndUserIdAndLeftAtIsNull(5L, OWNER_ID)).willReturn(Optional.of(owner));
+
+		expectError(create(URL, "owner", VALID_BODY),
+			400, "CANNOT_CREATE_COORDIE_FOR_SELF", "본인에게는 코디를 만들 수 없습니다.");
+	}
+
+	@Test
 	@DisplayName("코디 생성 실패 - 차단 관계")
 	void createCoordieForBlockedUser() throws Exception {
 		given(blockService.isBlockedBetween(MEMBER_ID, OWNER_ID)).willReturn(true);

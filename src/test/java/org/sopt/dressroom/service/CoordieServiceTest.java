@@ -22,6 +22,7 @@ import org.sopt.dressroom.dto.response.CoordieListResponse;
 import org.sopt.dressroom.dto.response.CoordieListResponse.CoordieItemResponse;
 import org.sopt.dressroom.entity.Coordie;
 import org.sopt.dressroom.exception.BlockedUserException;
+import org.sopt.dressroom.exception.SelfCoordieException;
 import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
@@ -92,11 +93,11 @@ class CoordieServiceTest {
 	}
 
 	@Test
-	@DisplayName("자신에게도 코디를 만들 수 있다")
+	@DisplayName("본인에게는 코디를 만들 수 없다")
 	void createCoordieForMyself() {
-		givenSaved();
-
-		assertThat(coordieService.createCoordie(1L, OWNER_ID, REQUEST).coordieId()).isEqualTo(7L);
+		assertThatThrownBy(() -> coordieService.createCoordie(1L, OWNER_ID, REQUEST))
+			.isInstanceOf(SelfCoordieException.class);
+		then(coordieRepository).shouldHaveNoInteractions();
 	}
 
 	@Test

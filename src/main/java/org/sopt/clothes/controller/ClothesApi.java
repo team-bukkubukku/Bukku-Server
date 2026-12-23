@@ -20,12 +20,12 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
-@Tag(name = "옷", description = "파티 옷장에 옷을 추가하고 카테고리별 목록을 조회합니다.")
+@Tag(name = "옷", description = "파티 옷장에 옷을 추가하거나 카테고리별로 옷 목록을 조회합니다.")
 @RequestMapping(value = "/api/v1", produces = MediaType.APPLICATION_JSON_VALUE)
 public interface ClothesApi {
 	@PostMapping(value = "/parties/{partyId}/clothes", consumes = MediaType.APPLICATION_JSON_VALUE)
 	@SecurityRequirement(name = "bearerAuth")
-	@Operation(summary = "옷 추가", description = "파티 옷장에 옷을 추가합니다. SHOES 카테고리는 추가할 수 없습니다.")
+	@Operation(summary = "옷 추가", description = "파티 옷장에 옷을 추가합니다. 신발(\"SHOES\") 카테고리는 추가할 수 없습니다.")
 	@io.swagger.v3.oas.annotations.responses.ApiResponses({
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "옷 추가 성공", content = @io.swagger.v3.oas.annotations.media.Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @io.swagger.v3.oas.annotations.media.ExampleObject(name = "옷 추가 성공", value = "{\"status\":201,\"code\":\"CLOTHES_CREATED\",\"message\":\"새로운 옷이 추가되었습니다.\",\"data\":{\"clothesId\":6}}"))),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "잘못된 요청", content = @io.swagger.v3.oas.annotations.media.Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = {@io.swagger.v3.oas.annotations.media.ExampleObject(name = "필수값 누락 또는 JSON 형식 오류", value = "{\"status\":400,\"code\":\"INVALID_REQUEST\",\"message\":\"잘못된 요청 형식입니다.\",\"data\":null}"), @io.swagger.v3.oas.annotations.media.ExampleObject(name = "옷 이름 길이 초과", value = "{\"status\":400,\"code\":\"CLOTHES_NAME_TOO_LONG\",\"message\":\"옷 이름은 20자 이하여야 합니다.\",\"data\":null}"), @io.swagger.v3.oas.annotations.media.ExampleObject(name = "잘못된 카테고리", value = "{\"status\":400,\"code\":\"INVALID_CATEGORY\",\"message\":\"옷 추가는 TOP, BOTTOM, OUTER 카테고리만 가능합니다.\",\"data\":null}")})),

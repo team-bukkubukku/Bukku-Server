@@ -21,7 +21,7 @@ public class UserBlockController implements UserBlockControllerDocs {
             @AuthenticationPrincipal Long userId,
             UserBlockRequest request
     ){
-        UserBlockResponse response = userBlockService.block(userId, request.blockedUserId());
+        UserBlockResponse response = userBlockService.block(userId, request.blockedMemberId());
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success((SuccessCode.USER_BLOCKED), response));
@@ -32,7 +32,7 @@ public class UserBlockController implements UserBlockControllerDocs {
             @AuthenticationPrincipal Long userId,
             UserBlockRequest request
     ) {
-        userBlockService.unblock(userId, request.blockedUserId());
+        userBlockService.unblock(userId, request.blockedMemberId());
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(SuccessCode.USER_UNBLOCKED));

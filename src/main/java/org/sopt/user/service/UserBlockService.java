@@ -1,6 +1,9 @@
 package org.sopt.user.service;
 
 import lombok.RequiredArgsConstructor;
+import org.sopt.party.entity.PartyMember;
+import org.sopt.party.exception.PartyMemberNotFoundException;
+import org.sopt.party.repository.PartyMemberRepository;
 import org.sopt.user.dto.response.UserBlockResponse;
 import org.sopt.user.entity.Block;
 import org.sopt.user.entity.User;
@@ -19,29 +22,33 @@ import java.util.Objects;
 public class UserBlockService {
     private final UserRepository userRepository;
     private final BlockRepository blockRepository;
+    private final PartyMemberRepository partyMemberRepository;
 
-    // 사용자 차단
     @Transactional
-    public UserBlockResponse block(Long userId, Long blockedeUserId){
-        // 차단하러는 게 본인인지
-        if(Objects.equals(userId, blockedeUserId)) {
+    public UserBlockResponse block(Long userId, Long blockedMemberId) {
+        User blocker = userRepository.findByIdAndDeletedAtIsNull(userId)
+                .orElseThrow(UserNotFoundException::new);
+        PartyMember blockedMember = partyMemberRepository.findById(blockedMemberId)
+                .orElseThrow(PartyMemberNotFoundException::new);
+        User blocked = blockedMember.getUser();
+        // 본인 차단 방지
+        if(Objects.equals(userId, blockedMemberId)) {
             throw new SelfBlockException();
         };
-        User blocker = userRepository.findById(userId)
-                .orElseThrow(UserNotFoundException::new);
-        User blocked = userRepository.findById(blockedeUserId)
-                .orElseThrow(UserNotFoundException::new);
-        // 이미 차단했는지
-        if(blockRepository.findByBlockerIdAndBlockedId(userId, blockedeUserId).isPresent()) {
+        // 중복 차단 방지
+        if(blockRepository.findByBlockerIdAndBlockedId(userId, blocked.getId()).isPresent()) {
             throw new AlreadyBlockException();
         }
+        String partyName = blockedMember.getParty().getName();
 
         Block block = Block.builder()
                 .blocker(blocker)
                 .blocked(blocked)
+                .blockedNickname(blockedMember.getNickname())
+                .blockedPartyName(partyName)
                 .build();
         blockRepository.save(block);
-        return new UserBlockResponse(blockedeUserId);
+        return new UserBlockResponse(blockedMemberId, partyName, blockedMember.getNickname());
     }
 
     @Transactional

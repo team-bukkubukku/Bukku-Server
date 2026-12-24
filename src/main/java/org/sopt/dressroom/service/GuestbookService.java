@@ -9,6 +9,7 @@ import org.sopt.dressroom.dto.response.GuestbookListResponse;
 import org.sopt.dressroom.dto.response.GuestbookUpdateResponse;
 import org.sopt.dressroom.entity.Guestbook;
 import org.sopt.dressroom.exception.BlockedUserException;
+import org.sopt.dressroom.exception.GuestbookDeleteForbiddenException;
 import org.sopt.dressroom.exception.GuestbookNotFoundException;
 import org.sopt.dressroom.exception.GuestbookUpdateForbiddenException;
 import org.sopt.dressroom.repository.GuestbookRepository;
@@ -75,6 +76,18 @@ public class GuestbookService {
 
 		guestbook.updateContent(request.content());
 		return new GuestbookUpdateResponse(guestbook.getId(), guestbook.getContent());
+	}
+
+	@Transactional
+	public void deleteGuestbook(Long guestbookId, Long userId) {
+		Guestbook guestbook = guestbookRepository.findById(guestbookId).orElseThrow(GuestbookNotFoundException::new);
+		boolean isAuthor = guestbook.getAuthor().getUser().getId().equals(userId);
+		boolean isOwner = guestbook.getTarget().getUser().getId().equals(userId);
+		if (!isAuthor && !isOwner) {
+			throw new GuestbookDeleteForbiddenException();
+		}
+
+		guestbookRepository.delete(guestbook);
 	}
 
 	@Transactional

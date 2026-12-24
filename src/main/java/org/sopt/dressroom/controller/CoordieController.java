@@ -33,4 +33,11 @@ public class CoordieController implements CoordieApi {
 		return ResponseEntity.status(SuccessCode.COORDIE_LIST_FOUND.getStatus())
 			.body(ApiResponse.success(SuccessCode.COORDIE_LIST_FOUND, response));
 	}
+
+	@Override
+	public ResponseEntity<ApiResponse<Void>> deleteCoordie(Long userId, Long coordieId) {
+		coordieService.deleteCoordie(coordieId, userId);
+		return ResponseEntity.status(SuccessCode.COORDIE_DELETED.getStatus())
+			.body(ApiResponse.success(SuccessCode.COORDIE_DELETED));
+	}
 }

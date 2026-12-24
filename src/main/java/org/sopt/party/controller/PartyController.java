@@ -6,10 +6,7 @@ import org.sopt.common.response.ApiResponse;
 import org.sopt.party.code.SuccessCode;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
-import org.sopt.party.dto.response.InviteCodeResponse;
-import org.sopt.party.dto.response.PartiesResponse;
-import org.sopt.party.dto.response.PartyCreateResponse;
-import org.sopt.party.dto.response.PartyJoinResponse;
+import org.sopt.party.dto.response.*;
 import org.sopt.party.service.PartyService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +24,7 @@ public class PartyController implements PartyControllerDocs {
     @Override
     public ResponseEntity<ApiResponse<PartyCreateResponse>> create(
         @AuthenticationPrincipal Long userId,
-        @Valid @RequestBody PartyCreateRequest request
+        @RequestBody PartyCreateRequest request
     ) {
         PartyCreateResponse response = partyService.create(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -42,7 +39,7 @@ public class PartyController implements PartyControllerDocs {
     @Override
     public ResponseEntity<ApiResponse<PartyJoinResponse>> join(
             @AuthenticationPrincipal Long userId,
-            @Valid @RequestBody PartyJoinRequest request
+            @RequestBody PartyJoinRequest request
     ){
         PartyJoinResponse response = partyService.join(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -51,10 +48,22 @@ public class PartyController implements PartyControllerDocs {
     @Override
     public ResponseEntity<ApiResponse<InviteCodeResponse>> getInviteCode(
             @AuthenticationPrincipal Long userId,
-            @PathVariable Long partyId
+            Long partyId
     ){
         InviteCodeResponse response = partyService.getInviteCode(userId, partyId);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(SuccessCode.INVITECODE_RETREIVED, response));
     }
+    @Override
+    public ResponseEntity<ApiResponse<PartyMemberResponse>> getMembers(
+            @AuthenticationPrincipal Long userId,
+            Long partyId,
+            int page,
+            int size
+    ){
+        PartyMemberResponse response = partyService.getMembers(userId, partyId, page, size);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.PARTY_MEMBERS_RETRIEVED, response));
+    }
+
 }

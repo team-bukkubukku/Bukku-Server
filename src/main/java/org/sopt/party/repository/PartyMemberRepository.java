@@ -3,9 +3,11 @@ package org.sopt.party.repository;
 import java.util.List;
 import java.util.Optional;
 import org.sopt.party.entity.PartyMember;
-import org.sopt.user.entity.User;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Pageable;
 
 public interface PartyMemberRepository extends JpaRepository<PartyMember, Long> {
     @EntityGraph(attributePaths = "party")
@@ -21,4 +23,21 @@ public interface PartyMemberRepository extends JpaRepository<PartyMember, Long> 
 
     @EntityGraph(attributePaths = "party")   // party까지 한 번에 조회
     Optional<PartyMember> findByParty_IdAndUser_IdAndLeftAtIsNull(Long partyId, Long userId);
+    @Query(value = """
+    select pm from PartyMember pm
+    where pm.party.id = :partyId
+      and pm.leftAt is null
+      and not exists (select b.id from Block b
+                      where b.blocker.id = :userId and b.blocked.id = pm.user.id)
+    order by case when pm.user.id = :userId then 0 else 1 end, pm.createdAt, pm.id
+    """,
+            countQuery = """
+    select count(pm) from PartyMember pm
+    where pm.party.id = :partyId
+      and pm.leftAt is null
+      and not exists (select b.id from Block b
+                      where b.blocker.id = :userId and b.blocked.id = pm.user.id)
+    """)
+    Page<PartyMember> findVisibleMembers(Long partyId, Long userId, Pageable pageable);
+    long countByParty_IdAndLeftAtIsNull(Long partyId);
 }

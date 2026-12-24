@@ -1,12 +1,12 @@
 package org.sopt.party.controller;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
-import org.sopt.party.dto.response.InviteCodeResponse;
-import org.sopt.party.dto.response.PartiesResponse;
-import org.sopt.party.dto.response.PartyCreateResponse;
-import org.sopt.party.dto.response.PartyJoinResponse;
+import org.sopt.party.dto.response.*;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -118,7 +118,7 @@ public interface PartyControllerDocs {
                     """)
             )
         )
-        @RequestBody PartyCreateRequest request
+        @Valid @RequestBody PartyCreateRequest request
     );
 
     @Operation(
@@ -211,7 +211,7 @@ public interface PartyControllerDocs {
                             """)
                     )
             )
-            @RequestBody PartyJoinRequest request
+            @Valid @RequestBody PartyJoinRequest request
     );
 
     @Operation(
@@ -238,6 +238,14 @@ public interface PartyControllerDocs {
     )
     @GetMapping("/{partyId}/code")
     ResponseEntity<ApiResponse<InviteCodeResponse>> getInviteCode(@Parameter(hidden = true) Long userId, @PathVariable Long partyId);
+
+    @GetMapping("/{partyId}/members")
+    ResponseEntity<ApiResponse<PartyMemberResponse>> getMembers(
+            @Parameter(hidden = true) Long userId,
+            @PathVariable Long partyId,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "4") @Min(1) @Max(4) int size
+    );
 
     @Schema(description = "파티 생성 성공 응답")
     record PartyCreatedBody(int status, String code, String message, PartyCreateResponse data) {}

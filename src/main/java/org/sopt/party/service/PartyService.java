@@ -2,10 +2,7 @@ package org.sopt.party.service;
 
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
-import org.sopt.party.dto.response.InviteCodeResponse;
-import org.sopt.party.dto.response.PartiesResponse;
-import org.sopt.party.dto.response.PartyCreateResponse;
-import org.sopt.party.dto.response.PartyJoinResponse;
+import org.sopt.party.dto.response.*;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
 import org.sopt.party.exception.AlreadyInPartyException;
@@ -16,7 +13,10 @@ import org.sopt.party.repository.PartyMemberRepository;
 import org.sopt.party.repository.PartyRepository;
 import org.sopt.user.entity.User;
 import org.sopt.user.exception.UserNotFoundException;
+import org.sopt.user.repository.BlockRepository;
 import org.sopt.user.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +32,7 @@ public class PartyService {
     private final InviteCodeGenerator inviteCodeGenerator;
     private final PartyMemberRepository partyMemberRepository;
     private final UserRepository userRepository;
+    private final BlockRepository blockRepository;
 
     @Transactional
     public PartyCreateResponse create(Long userId, PartyCreateRequest request) {
@@ -53,7 +54,6 @@ public class PartyService {
 
         return new PartyCreateResponse(party.getId(), party.getInviteCode());
     }
-
     @Transactional(readOnly = true)
     public PartiesResponse getParties(Long userId) {
         if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
@@ -117,5 +117,30 @@ public class PartyService {
                 .orElseThrow(PartyMemberNotFoundException::new);
         return new InviteCodeResponse(member.getParty().getInviteCode());
 
+    }
+    @Transactional(readOnly = true)
+    public PartyMemberResponse getMembers(Long userId, Long partyId, int page, int size) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        PartyMember me = partyMemberRepository.findByParty_IdAndUser_IdAndLeftAtIsNull(partyId,userId)
+                .orElseThrow(PartyMemberNotFoundException::new);
+        Page<PartyMember> result = partyMemberRepository.findVisibleMembers(partyId, userId, PageRequest.of(page, size));
+
+        List<PartyMemberResponse.MemberDetail> members = result.getContent().stream()
+                .map(m -> new PartyMemberResponse.MemberDetail(
+                        m.getId(),
+                        m.getNickname(),
+                        m.getDefaultCoordieImageKey(),
+                        m.getId().equals(me.getId())))
+                .toList();
+        return new PartyMemberResponse(
+                partyId,
+                me.getParty().getName(),
+                partyMemberRepository.countByParty_IdAndLeftAtIsNull(partyId),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalPages(),
+                result.hasNext(),
+                members
+        );
     }
 }

@@ -30,6 +30,10 @@ public class UserBlockService {
                 .orElseThrow(UserNotFoundException::new);
         PartyMember blockedMember = partyMemberRepository.findById(blockedMemberId)
                 .orElseThrow(PartyMemberNotFoundException::new);
+        // 본인이 속한 파티의 멤버만 차단 가능
+        if (!partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, blockedMember.getParty().getId())) {
+            throw new PartyMemberNotFoundException();
+        }
         User blocked = blockedMember.getUser();
         // 본인 차단 방지
         if(Objects.equals(userId, blockedMemberId)) {

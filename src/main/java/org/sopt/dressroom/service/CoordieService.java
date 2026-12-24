@@ -9,6 +9,8 @@ import org.sopt.dressroom.dto.response.CoordieCreateResponse;
 import org.sopt.dressroom.dto.response.CoordieListResponse;
 import org.sopt.dressroom.entity.Coordie;
 import org.sopt.dressroom.exception.BlockedUserException;
+import org.sopt.dressroom.exception.CoordieDeleteForbiddenException;
+import org.sopt.dressroom.exception.CoordieNotFoundException;
 import org.sopt.dressroom.exception.SelfCoordieException;
 import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.party.entity.PartyMember;
@@ -70,6 +72,19 @@ public class CoordieService {
 			.map(coordie -> toResponse(coordie, userId, isMine))
 			.toList();
 		return new CoordieListResponse(isMine, coordies.size(), coordies);
+	}
+
+	@Transactional
+	public void deleteCoordie(Long coordieId, Long userId) {
+		Coordie coordie = coordieRepository.findById(coordieId).orElseThrow(CoordieNotFoundException::new);
+		boolean isCreator = coordie.getCreator().getUser().getId().equals(userId);
+		boolean isReceiver = coordie.getTargetUser().getUser().getId().equals(userId);
+		if (!isCreator && !isReceiver) {
+			throw new CoordieDeleteForbiddenException();
+		}
+
+		coordieRepository.delete(coordie);
+		imageDeletionService.deleteImageAfterCommit(coordie.getImageKey());
 	}
 
 	@Transactional

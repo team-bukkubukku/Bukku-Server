@@ -57,6 +57,7 @@ class CoordieControllerTest {
 	private static final Long OWNER_ID = 10L;
 	private static final Long MEMBER_ID = 20L;
 	private static final Long STRANGER_ID = 99L;
+	private static final String DELETE_URL = "/api/v1/coordies/5";
 	private static final String VALID_BODY = body("오늘의 데일리룩", "images/a");
 
 	@Autowired
@@ -255,6 +256,54 @@ class CoordieControllerTest {
 	}
 
 	@Test
+	@DisplayName("코디 삭제 성공")
+	void deleteCoordie() throws Exception {
+		givenCoordie();
+
+		remove(DELETE_URL, "member")
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value(200))
+			.andExpect(jsonPath("$.code").value("COORDIE_DELETED"))
+			.andExpect(jsonPath("$.message").value("코디 삭제에 성공했습니다."))
+			.andExpect(jsonPath("$.data").value(nullValue()));
+	}
+
+	@Test
+	@DisplayName("코디 삭제 실패 - 숫자가 아닌 코디 ID")
+	void deleteCoordieWithInvalidId() throws Exception {
+		expectError(remove("/api/v1/coordies/abc", "member"), 400, "INVALID_REQUEST", "잘못된 요청 형식입니다.");
+	}
+
+	@Test
+	@DisplayName("코디 삭제 실패 - 인증 없음")
+	void deleteCoordieWithoutToken() throws Exception {
+		expectError(remove(DELETE_URL, null), 401, "UNAUTHORIZED", "인증되지 않은 사용자입니다.");
+	}
+
+	@Test
+	@DisplayName("코디 삭제 실패 - 삭제 권한 없음")
+	void deleteCoordieByStranger() throws Exception {
+		givenCoordie();
+
+		expectError(remove(DELETE_URL, "stranger"),
+			403, "COORDIE_DELETE_FORBIDDEN", "코디를 만든 사람이나 받은 사람만 삭제할 수 있습니다.");
+	}
+
+	@Test
+	@DisplayName("코디 삭제 실패 - 없는 코디")
+	void deleteUnknownCoordie() throws Exception {
+		expectError(remove(DELETE_URL, "member"), 404, "COORDIE_NOT_FOUND", "존재하지 않는 코디입니다.");
+	}
+
+	@Test
+	@DisplayName("코디 삭제 실패 - 서버 내부 오류")
+	void deleteCoordieWithServerError() throws Exception {
+		given(coordieRepository.findById(5L)).willThrow(new IllegalStateException("DB 오류"));
+
+		expectError(remove(DELETE_URL, "member"), 500, "INTERNAL_SERVER_ERROR", "예상하지 못한 서버 에러");
+	}
+
+	@Test
 	@DisplayName("인증 실패 - 잘못된 토큰")
 	void requestWithInvalidToken() throws Exception {
 		given(jwtProcessor.validate("invalid")).willThrow(new InvalidTokenException());
@@ -296,6 +345,15 @@ class CoordieControllerTest {
 
 	private ResultActions create(String url, String token, String body) throws Exception {
 		return perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body), token);
+	}
+
+	private void givenCoordie() {
+		given(coordieRepository.findById(5L)).willReturn(Optional.of(withId(
+			Coordie.builder().creator(member).targetUser(owner).title("데일리룩").imageKey("images/a").build(), 5L)));
+	}
+
+	private ResultActions remove(String url, String token) throws Exception {
+		return perform(delete(url), token);
 	}
 
 	private ResultActions list(String url, String token) throws Exception {

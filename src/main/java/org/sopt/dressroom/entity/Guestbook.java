@@ -37,4 +37,8 @@ public class Guestbook extends BaseEntity {
 		this.target = target;
 		this.content = content;
 	}
+
+	public void updateContent(String content) {
+		this.content = content;
+	}
 }

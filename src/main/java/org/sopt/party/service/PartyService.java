@@ -4,6 +4,7 @@ import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.dressroom.repository.GuestbookRepository;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
+import org.sopt.party.dto.request.PartyNicknameRequest;
 import org.sopt.party.dto.response.*;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
@@ -114,6 +115,18 @@ public class PartyService {
                 .build());
         return new PartyJoinResponse(party.getId(),party.getName(), member.getId());
     }
+    @Transactional(readOnly = true)
+    public NicknameAvailabilityResponse checkNickname(Long userId, PartyNicknameRequest request) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        Party party = partyRepository.findByInviteCode(request.inviteCode())
+                .orElseThrow(PartyNotFound::new);
+        if(!partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId())){
+            throw new PartyMemberNotFoundException();
+        }
+        boolean avaliable = !partyMemberRepository.existsByParty_IdAndNicknameAndLeftAtIsNull(party.getId(), request.nickname());
+        return new NicknameAvailabilityResponse(avaliable);
+    }
+
     @Transactional(readOnly = true)
     public InviteCodeResponse getInviteCode(Long userId, Long partyId) {
         if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}

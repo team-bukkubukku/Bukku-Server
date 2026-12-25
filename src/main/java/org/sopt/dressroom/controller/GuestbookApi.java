@@ -9,6 +9,7 @@ import org.sopt.dressroom.dto.response.GuestbookUpdateResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,7 +26,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
-@Tag(name = "방명록", description = "파티 멤버의 드레스룸에 방명록을 남기고 조회하거나 수정합니다.")
+@Tag(name = "방명록", description = "파티 멤버의 드레스룸에 방명록을 남기고 조회하거나 수정, 삭제합니다.")
 @RequestMapping(value = "/api/v1", produces = MediaType.APPLICATION_JSON_VALUE)
 public interface GuestbookApi {
 	@PostMapping(value = "/members/{memberId}/guestbooks", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -100,5 +101,25 @@ public interface GuestbookApi {
 		@Parameter(hidden = true) @AuthenticationPrincipal Long userId,
 		@Parameter(description = "방명록 ID", example = "1") @PathVariable Long guestbookId,
 		@Valid @RequestBody GuestbookUpdateRequest request
+	);
+
+	@DeleteMapping("/guestbooks/{guestbookId}")
+	@SecurityRequirement(name = "bearerAuth")
+	@Operation(summary = "방명록 삭제", description = "방명록을 삭제합니다. 작성자와 드레스룸 주인만 삭제할 수 있습니다.")
+	@ApiResponses({
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "방명록 삭제 성공", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "방명록 삭제 성공", value = "{\"status\":200,\"code\":\"GUESTBOOK_DELETED\",\"message\":\"방명록 삭제에 성공했습니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "잘못된 요청", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "잘못된 요청", value = "{\"status\":400,\"code\":\"INVALID_REQUEST\",\"message\":\"잘못된 요청 형식입니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "인증 실패", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = {
+			@ExampleObject(name = "토큰 없음", value = "{\"status\":401,\"code\":\"UNAUTHORIZED\",\"message\":\"인증되지 않은 사용자입니다.\",\"data\":null}"),
+			@ExampleObject(name = "잘못된 토큰", value = "{\"status\":401,\"code\":\"INVALID_TOKEN\",\"message\":\"유효하지 않은 토큰입니다.\",\"data\":null}"),
+			@ExampleObject(name = "만료된 토큰", value = "{\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"message\":\"만료된 토큰입니다.\",\"data\":null}")
+		})),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "삭제 권한 없음", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "삭제 권한 없음", value = "{\"status\":403,\"code\":\"GUESTBOOK_DELETE_FORBIDDEN\",\"message\":\"방명록 작성자나 드레스룸 주인만 삭제할 수 있습니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "방명록 없음", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "방명록 없음", value = "{\"status\":404,\"code\":\"GUESTBOOK_NOT_FOUND\",\"message\":\"존재하지 않는 방명록입니다.\",\"data\":null}"))),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "서버 내부 오류", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(name = "서버 오류", value = "{\"status\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"예상하지 못한 서버 에러\",\"data\":null}")))
+	})
+	ResponseEntity<ApiResponse<Void>> deleteGuestbook(
+		@Parameter(hidden = true) @AuthenticationPrincipal Long userId,
+		@Parameter(description = "방명록 ID", example = "1") @PathVariable Long guestbookId
 	);
 }

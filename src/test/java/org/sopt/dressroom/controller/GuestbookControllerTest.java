@@ -56,6 +56,7 @@ class GuestbookControllerTest {
 	private static final Long MEMBER_ID = 20L;
 	private static final Long STRANGER_ID = 99L;
 	private static final String UPDATE_URL = "/api/v1/guestbooks/5";
+	private static final String DELETE_URL = "/api/v1/guestbooks/5";
 	private static final String VALID_BODY = body("오늘 코디 대박");
 
 	@Autowired
@@ -121,19 +122,21 @@ class GuestbookControllerTest {
 	}
 
 	@Test
-	@DisplayName("방명록 생성, 조회, 수정 실패 - 숫자가 아닌 ID")
+	@DisplayName("방명록 생성, 조회, 수정, 삭제 실패 - 숫자가 아닌 ID")
 	void requestWithInvalidId() throws Exception {
 		expectError(create("/api/v1/members/abc/guestbooks", "member", VALID_BODY), 400, "INVALID_REQUEST", "잘못된 요청 형식입니다.");
 		expectError(list("/api/v1/members/abc/guestbooks", "member"), 400, "INVALID_REQUEST", "잘못된 요청 형식입니다.");
 		expectError(update("/api/v1/guestbooks/abc", "member", VALID_BODY), 400, "INVALID_REQUEST", "잘못된 요청 형식입니다.");
+		expectError(remove("/api/v1/guestbooks/abc", "member"), 400, "INVALID_REQUEST", "잘못된 요청 형식입니다.");
 	}
 
 	@Test
-	@DisplayName("방명록 생성, 조회, 수정 실패 - 인증 없음")
+	@DisplayName("방명록 생성, 조회, 수정, 삭제 실패 - 인증 없음")
 	void requestWithoutToken() throws Exception {
 		expectError(create(URL, null, VALID_BODY), 401, "UNAUTHORIZED", "인증되지 않은 사용자입니다.");
 		expectError(list(URL, null), 401, "UNAUTHORIZED", "인증되지 않은 사용자입니다.");
 		expectError(update(UPDATE_URL, null, VALID_BODY), 401, "UNAUTHORIZED", "인증되지 않은 사용자입니다.");
+		expectError(remove(DELETE_URL, null), 401, "UNAUTHORIZED", "인증되지 않은 사용자입니다.");
 	}
 
 	@Test
@@ -163,7 +166,7 @@ class GuestbookControllerTest {
 	}
 
 	@Test
-	@DisplayName("방명록 생성, 조회, 수정 실패 - 서버 내부 오류")
+	@DisplayName("방명록 생성, 조회, 수정, 삭제 실패 - 서버 내부 오류")
 	void requestWithServerError() throws Exception {
 		given(guestbookRepository.save(any(Guestbook.class))).willThrow(new IllegalStateException("DB 오류"));
 		given(guestbookRepository.findAllVisibleByTargetId(1L, MEMBER_ID)).willThrow(new IllegalStateException("DB 오류"));
@@ -172,6 +175,7 @@ class GuestbookControllerTest {
 		expectError(create(URL, "member", VALID_BODY), 500, "INTERNAL_SERVER_ERROR", "예상하지 못한 서버 에러");
 		expectError(list(URL, "member"), 500, "INTERNAL_SERVER_ERROR", "예상하지 못한 서버 에러");
 		expectError(update(UPDATE_URL, "member", VALID_BODY), 500, "INTERNAL_SERVER_ERROR", "예상하지 못한 서버 에러");
+		expectError(remove(DELETE_URL, "member"), 500, "INTERNAL_SERVER_ERROR", "예상하지 못한 서버 에러");
 	}
 
 	@Test
@@ -234,6 +238,34 @@ class GuestbookControllerTest {
 	}
 
 	@Test
+	@DisplayName("방명록 삭제 성공")
+	void deleteGuestbook() throws Exception {
+		given(guestbookRepository.findById(5L)).willReturn(Optional.of(guestbook()));
+
+		remove(DELETE_URL, "member")
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value(200))
+			.andExpect(jsonPath("$.code").value("GUESTBOOK_DELETED"))
+			.andExpect(jsonPath("$.message").value("방명록 삭제에 성공했습니다."))
+			.andExpect(jsonPath("$.data").value(nullValue()));
+	}
+
+	@Test
+	@DisplayName("방명록 삭제 실패 - 삭제 권한 없음")
+	void deleteGuestbookByStranger() throws Exception {
+		given(guestbookRepository.findById(5L)).willReturn(Optional.of(guestbook()));
+
+		expectError(remove(DELETE_URL, "stranger"),
+			403, "GUESTBOOK_DELETE_FORBIDDEN", "방명록 작성자나 드레스룸 주인만 삭제할 수 있습니다.");
+	}
+
+	@Test
+	@DisplayName("방명록 삭제 실패 - 없는 방명록")
+	void deleteUnknownGuestbook() throws Exception {
+		expectError(remove(DELETE_URL, "member"), 404, "GUESTBOOK_NOT_FOUND", "존재하지 않는 방명록입니다.");
+	}
+
+	@Test
 	@DisplayName("인증 실패 - 잘못된 토큰")
 	void requestWithInvalidToken() throws Exception {
 		given(jwtProcessor.validate("invalid")).willThrow(new InvalidTokenException());
@@ -284,6 +316,10 @@ class GuestbookControllerTest {
 
 	private ResultActions update(String url, String token, String body) throws Exception {
 		return perform(patch(url).contentType(MediaType.APPLICATION_JSON).content(body), token);
+	}
+
+	private ResultActions remove(String url, String token) throws Exception {
+		return perform(delete(url), token);
 	}
 
 	private ResultActions list(String url, String token) throws Exception {

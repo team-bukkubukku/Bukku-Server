@@ -20,6 +20,7 @@ import org.sopt.dressroom.dto.response.GuestbookListResponse;
 import org.sopt.dressroom.dto.response.GuestbookListResponse.GuestbookItemResponse;
 import org.sopt.dressroom.entity.Guestbook;
 import org.sopt.dressroom.exception.BlockedUserException;
+import org.sopt.dressroom.exception.GuestbookDeleteForbiddenException;
 import org.sopt.dressroom.exception.GuestbookNotFoundException;
 import org.sopt.dressroom.exception.GuestbookUpdateForbiddenException;
 import org.sopt.dressroom.repository.GuestbookRepository;
@@ -179,6 +180,28 @@ class GuestbookServiceTest {
 	void updateUnknownGuestbook() {
 		assertThatThrownBy(() -> guestbookService.updateGuestbook(404L, MEMBER_ID, new GuestbookUpdateRequest("수정")))
 			.isInstanceOf(GuestbookNotFoundException.class);
+	}
+
+	@Test
+	@DisplayName("작성자와 드레스룸 주인은 방명록을 삭제할 수 있다")
+	void deleteGuestbook() {
+		Guestbook guestbook = guestbook(5L, member);
+		given(guestbookRepository.findById(5L)).willReturn(Optional.of(guestbook));
+
+		guestbookService.deleteGuestbook(5L, MEMBER_ID);
+		guestbookService.deleteGuestbook(5L, OWNER_ID);
+
+		then(guestbookRepository).should(times(2)).delete(guestbook);
+	}
+
+	@Test
+	@DisplayName("작성자나 드레스룸 주인이 아니면 방명록을 삭제할 수 없다")
+	void deleteGuestbookByStranger() {
+		given(guestbookRepository.findById(5L)).willReturn(Optional.of(guestbook(5L, member)));
+
+		assertThatThrownBy(() -> guestbookService.deleteGuestbook(5L, STRANGER_ID))
+			.isInstanceOf(GuestbookDeleteForbiddenException.class);
+		then(guestbookRepository).should(never()).delete(any(Guestbook.class));
 	}
 
 	private void assertBlocked() {

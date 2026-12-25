@@ -46,4 +46,11 @@ public class GuestbookController implements GuestbookApi {
 		return ResponseEntity.status(SuccessCode.GUESTBOOK_UPDATED.getStatus())
 			.body(ApiResponse.success(SuccessCode.GUESTBOOK_UPDATED, response));
 	}
+
+	@Override
+	public ResponseEntity<ApiResponse<Void>> deleteGuestbook(Long userId, Long guestbookId) {
+		guestbookService.deleteGuestbook(guestbookId, userId);
+		return ResponseEntity.status(SuccessCode.GUESTBOOK_DELETED.getStatus())
+			.body(ApiResponse.success(SuccessCode.GUESTBOOK_DELETED));
+	}
 }

@@ -30,13 +30,14 @@ public class UserBlockService {
                 .orElseThrow(UserNotFoundException::new);
         PartyMember blockedMember = partyMemberRepository.findById(blockedMemberId)
                 .orElseThrow(PartyMemberNotFoundException::new);
+        Long blockedUserId = blockedMember.getUser().getId();
         // 본인이 속한 파티의 멤버만 차단 가능
         if (!partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, blockedMember.getParty().getId())) {
             throw new PartyMemberNotFoundException();
         }
         User blocked = blockedMember.getUser();
         // 본인 차단 방지
-        if(Objects.equals(userId, blockedMemberId)) {
+        if(Objects.equals(userId, blockedUserId)){
             throw new SelfBlockException();
         };
         // 중복 차단 방지
@@ -52,7 +53,7 @@ public class UserBlockService {
                 .blockedPartyName(partyName)
                 .build();
         blockRepository.save(block);
-        return new UserBlockResponse(blockedMemberId, partyName, blockedMember.getNickname());
+        return new UserBlockResponse(blockedUserId, partyName, blockedMember.getNickname());
     }
 
     @Transactional

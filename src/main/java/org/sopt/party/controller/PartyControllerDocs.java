@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
+import org.sopt.party.dto.request.PartyNicknameRequest;
 import org.sopt.party.dto.response.*;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -213,6 +214,32 @@ public interface PartyControllerDocs {
             )
             @Valid @RequestBody PartyJoinRequest request
     );
+    @Operation(
+            summary = "닉네임 중복 검사",
+            description = "파티에서 사용 가능한 닉네임인지 여부를 검사합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "닉네임 검사 성공",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    examples = @ExampleObject(name = "닉네임 검사 성공", value = """
+                            {
+                              "status": 200,
+                              "code": "NICKNAME_AVAILABILITY_CHECKED",
+                              "message": "닉네임 사용 가능 여부가 조회되었습니다.",
+                              "data":{
+                                  "available": false
+                                }
+                            }
+                    """)
+            )
+    )
+    @GetMapping("/nickname")
+    ResponseEntity<ApiResponse<NicknameAvailabilityResponse>> checkNickname(
+            @Parameter(hidden = true) Long userId,
+            @Valid @RequestBody PartyNicknameRequest request
+    );
 
     @Operation(
             summary = "파티 초대코드 조회",
@@ -239,6 +266,52 @@ public interface PartyControllerDocs {
     @GetMapping("/{partyId}/code")
     ResponseEntity<ApiResponse<InviteCodeResponse>> getInviteCode(@Parameter(hidden = true) Long userId, @PathVariable Long partyId);
 
+    @Operation(
+            summary = "파티 홈 조회",
+            description = "partyId를 통해 참여 중인 파티홈을 조회합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "파티 홈 조회 성공",
+            content = @Content(
+                    examples = @ExampleObject(name = "조회 성공", value = """
+                            {
+                                        "status": 200,
+                                        "code": "PARTY_MEMBERS_RETRIEVED",
+                                        "message": "파티원 목록 조회에 성공하였습니다.",
+                                        "data": {
+                                            "partyId": 2011,
+                                            "partyName": "서버팟",
+                                            "memberCount": 3,
+                                            "page": 0,
+                                            "size": 4,
+                                            "totalPages": 1,
+                                            "hasNext": false,
+                                            "members": [
+                                                {
+                                                    "memberId": 11,
+                                                    "nickname": "이수",
+                                                    "imageKey": "ex/2.png",
+                                                    "isMe": true
+                                                },
+                                                {
+                                                    "memberId": 12,
+                                                    "nickname": "승희",
+                                                    "imageKey": "ex/2.png",
+                                                    "isMe": false
+                                                },
+                                                {
+                                                    "memberId": 13,
+                                                    "nickname": "현준",
+                                                    "imageKey": "ex/2.png",
+                                                    "isMe": false
+                                                }
+                                            ]
+                                        }
+                                    }
+                    """)
+            )
+    )
     @GetMapping("/{partyId}/members")
     ResponseEntity<ApiResponse<PartyMemberResponse>> getMembers(
             @Parameter(hidden = true) Long userId,
@@ -246,6 +319,28 @@ public interface PartyControllerDocs {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "4") @Min(1) @Max(4) int size
     );
+
+    @Operation(
+            summary = "파티 나가기",
+            description = "사용자가 memberId 통해 참여 중인 파티에서 나갑니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "파티 나가기 성공",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    examples = @ExampleObject(name = "나가기 성공", value = """
+                            {
+                                "status": 200,
+                                "code": "PARTY_MEMBER_LEFT",
+                                "message": "해당 파티에서 성공적으로 나갔습니다.",
+                                "data": null
+                            }
+                    """)
+            )
+    )
+    @DeleteMapping("/members/{memberId}")
+    ResponseEntity<ApiResponse<Void>> deleteMember(@Parameter(hidden = true) Long userId, @PathVariable Long memberId);
 
     @Schema(description = "파티 생성 성공 응답")
     record PartyCreatedBody(int status, String code, String message, PartyCreateResponse data) {}

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Min;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
+import org.sopt.party.dto.request.PartyNicknameRequest;
 import org.sopt.party.dto.response.*;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -212,6 +213,32 @@ public interface PartyControllerDocs {
                     )
             )
             @Valid @RequestBody PartyJoinRequest request
+    );
+    @Operation(
+            summary = "닉네임 중복 검사",
+            description = "파티에서 사용 가능한 닉네임인지 여부를 검사합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "닉네임 검사 성공",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    examples = @ExampleObject(name = "닉네임 검사 성공", value = """
+                            {
+                              "status": 200,
+                              "code": "NICKNAME_AVAILABILITY_CHECKED",
+                              "message": "닉네임 사용 가능 여부가 조회되었습니다.",
+                              "data":{
+                                  "available": false
+                                }
+                            }
+                    """)
+            )
+    )
+    @GetMapping("/nickname")
+    ResponseEntity<ApiResponse<NicknameAvailabilityResponse>> checkNickname(
+            @Parameter(hidden = true) Long userId,
+            @Valid @RequestBody PartyNicknameRequest request
     );
 
     @Operation(

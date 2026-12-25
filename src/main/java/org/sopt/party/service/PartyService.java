@@ -7,10 +7,7 @@ import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.response.*;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
-import org.sopt.party.exception.AlreadyInPartyException;
-import org.sopt.party.exception.AlreadyLeftPartyException;
-import org.sopt.party.exception.PartyMemberNotFoundException;
-import org.sopt.party.exception.PartyNotFound;
+import org.sopt.party.exception.*;
 import org.sopt.party.generator.InviteCodeGenerator;
 import org.sopt.party.repository.PartyMemberRepository;
 import org.sopt.party.repository.PartyRepository;
@@ -103,6 +100,10 @@ public class PartyService {
         // 파티는 중복 참여 안됨
         if(partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId())){
             throw new AlreadyInPartyException();
+        }
+        // 닉네임 중복 확인
+        if(partyMemberRepository.existsByParty_IdAndNicknameAndLeftAtIsNull(party.getId(), request.profile().nickname())){
+            throw new DuplicateNicknameException();
         }
         PartyMember member = partyMemberRepository.save(PartyMember.builder()
                 .party(party)

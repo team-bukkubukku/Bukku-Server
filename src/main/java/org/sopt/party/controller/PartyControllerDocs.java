@@ -247,8 +247,6 @@ public interface PartyControllerDocs {
             responseCode = "200",
             description = "파티 홈 조회 성공",
             content = @Content(
-                    mediaType = MediaType.APPLICATION_JSON_VALUE,
-                    //schema = @Schema(implementation = PartyCreatedBody.class),
                     examples = @ExampleObject(name = "조회 성공", value = """
                             {
                                         "status": 200,
@@ -304,15 +302,12 @@ public interface PartyControllerDocs {
             description = "파티 나가기 성공",
             content = @Content(
                     mediaType = MediaType.APPLICATION_JSON_VALUE,
-                    //schema = @Schema(implementation = PartyCreatedBody.class),
                     examples = @ExampleObject(name = "나가기 성공", value = """
                             {
                                 "status": 200,
-                                "code": "INVITECODE_RETREIVED",
-                                "message": "해당 파티의 초대코드가 조회되었습니다.",
-                                "data": {
-                                    "inviteCode": "81149894"
-                                }
+                                "code": "PARTY_MEMBER_LEFT",
+                                "message": "해당 파티에서 성공적으로 나갔습니다.",
+                                "data": null
                             }
                     """)
             )

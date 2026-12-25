@@ -120,6 +120,9 @@ public class PartyService {
         if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
         Party party = partyRepository.findByInviteCode(request.inviteCode())
                 .orElseThrow(PartyNotFound::new);
+        if(!partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId())){
+            throw new PartyMemberNotFoundException();
+        }
         boolean avaliable = !partyMemberRepository.existsByParty_IdAndNicknameAndLeftAtIsNull(party.getId(), request.nickname());
         return new NicknameAvailabilityResponse(avaliable);
     }

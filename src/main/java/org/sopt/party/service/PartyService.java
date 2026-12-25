@@ -102,7 +102,7 @@ public class PartyService {
             throw new AlreadyInPartyException();
         }
         // 닉네임 중복 확인
-        if(partyMemberRepository.existsByParty_IdAndNicknameAndLeftAtIsNull(party.getId(), request.profile().nickname()){
+        if(partyMemberRepository.existsByParty_IdAndNicknameAndLeftAtIsNull(party.getId(), request.profile().nickname())){
             throw new DuplicateNicknameException();
         }
         PartyMember member = partyMemberRepository.save(PartyMember.builder()

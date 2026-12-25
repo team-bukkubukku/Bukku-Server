@@ -1,7 +1,5 @@
 package org.sopt.party.controller;
 
-import io.swagger.v3.oas.annotations.Parameter;
-import jakarta.validation.Valid;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.party.code.SuccessCode;
 import org.sopt.party.dto.request.PartyCreateRequest;
@@ -65,5 +63,13 @@ public class PartyController implements PartyControllerDocs {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(SuccessCode.PARTY_MEMBERS_RETRIEVED, response));
     }
-
+    @Override
+    public ResponseEntity<ApiResponse<Void>> deleteMember(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable Long memberId
+    ){
+        partyService.deleteMember(userId, memberId);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.PARTY_MEMBER_LEFT));
+    }
 }

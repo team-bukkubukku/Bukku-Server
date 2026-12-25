@@ -1,11 +1,14 @@
 package org.sopt.party.service;
 
+import org.sopt.dressroom.repository.CoordieRepository;
+import org.sopt.dressroom.repository.GuestbookRepository;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.response.*;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
 import org.sopt.party.exception.AlreadyInPartyException;
+import org.sopt.party.exception.AlreadyLeftPartyException;
 import org.sopt.party.exception.PartyMemberNotFoundException;
 import org.sopt.party.exception.PartyNotFound;
 import org.sopt.party.generator.InviteCodeGenerator;
@@ -13,16 +16,15 @@ import org.sopt.party.repository.PartyMemberRepository;
 import org.sopt.party.repository.PartyRepository;
 import org.sopt.user.entity.User;
 import org.sopt.user.exception.UserNotFoundException;
-import org.sopt.user.repository.BlockRepository;
 import org.sopt.user.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,7 +34,8 @@ public class PartyService {
     private final InviteCodeGenerator inviteCodeGenerator;
     private final PartyMemberRepository partyMemberRepository;
     private final UserRepository userRepository;
-    private final BlockRepository blockRepository;
+    private final GuestbookRepository guestbookRepository;
+    private final CoordieRepository coordieRepository;
 
     @Transactional
     public PartyCreateResponse create(Long userId, PartyCreateRequest request) {
@@ -135,12 +138,29 @@ public class PartyService {
         return new PartyMemberResponse(
                 partyId,
                 me.getParty().getName(),
-                partyMemberRepository.countByParty_IdAndLeftAtIsNull(partyId),
+                partyMemberRepository.countByParty_IdAndLeftAtIsNull(partyId),   // 차단자 수 포함
                 result.getNumber(),
                 result.getSize(),
                 result.getTotalPages(),
                 result.hasNext(),
                 members
         );
+    }
+    @Transactional
+    public void deleteMember(Long userId, Long memberId) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        // 파티 멤버 존재하는지 확인
+        PartyMember member = partyMemberRepository.findById(memberId)
+                .orElseThrow(PartyMemberNotFoundException::new);
+        if(!member.getUser().getId().equals(userId)){  // 나가려는 대상이 본인인지
+            throw new PartyMemberNotFoundException();
+        }
+        if (member.getLeftAt() != null) {  // 이미 나간 파티
+            throw new AlreadyLeftPartyException();
+        }
+        // 받은 코디 + 방명록 삭제
+        coordieRepository.deleteByTargetUserId(userId);
+        guestbookRepository.deleteByTargetId(memberId);
+        member.leave(LocalDateTime.now());
     }
 }

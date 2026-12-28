@@ -1,5 +1,6 @@
 package org.sopt.party.service;
 
+import org.sopt.common.s3.service.ImageStorageService;
 import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.dressroom.repository.GuestbookRepository;
 import org.sopt.party.dto.request.PartyCreateRequest;
@@ -34,6 +35,7 @@ public class PartyService {
     private final UserRepository userRepository;
     private final GuestbookRepository guestbookRepository;
     private final CoordieRepository coordieRepository;
+    private final ImageStorageService imageStorageService;
 
     @Transactional
     public PartyCreateResponse create(Long userId, PartyCreateRequest request) {
@@ -84,10 +86,13 @@ public class PartyService {
                 mine.getUser().getId(),
                 mine.getId(),
                 mine.getNickname(),
-                mine.getProfileImageKey()
+                imageStorageService.getImageUrl(mine.getProfileImageKey())
         );
         List<PartiesResponse.MemberInfo> others = otherMembers.stream()
-                .map(m -> new PartiesResponse.MemberInfo(m.getUser().getId(), m.getId(), m.getProfileImageKey()))
+                .map(m -> new PartiesResponse.MemberInfo(
+                        m.getUser().getId(),
+                        m.getId(),
+                        imageStorageService.getImageUrl(m.getProfileImageKey())))
                 .toList();
         return new PartiesResponse.PartyInfo(party.getId(), party.getName(), me, others);
     }
@@ -146,7 +151,7 @@ public class PartyService {
                 .map(m -> new PartyMemberResponse.MemberDetail(
                         m.getId(),
                         m.getNickname(),
-                        m.getDefaultCoordieImageKey(),
+                        getCoordieImageUrl(m, userId),
                         m.getId().equals(me.getId())))
                 .toList();
         return new PartyMemberResponse(
@@ -159,6 +164,14 @@ public class PartyService {
                 result.hasNext(),
                 members
         );
+    }
+    private String getCoordieImageUrl(PartyMember member, Long userId) {
+        String imageKey = coordieRepository
+                .findLatestVisibleImageKeys(member.getId(), userId, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .orElse(member.getDefaultCoordieImageKey());
+        return imageStorageService.getImageUrl(imageKey);
     }
     @Transactional
     public void deleteMember(Long userId, Long memberId) {

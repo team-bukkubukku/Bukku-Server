@@ -15,11 +15,11 @@ public record PartiesResponse(
             Long userId,
             Long memberId,
             String nickname,
-            String profileImageKey
+            String profileImageUrl
     ){}
     public record MemberInfo(
             Long userId,
             Long memberId,
-            String profileImageKey
+            String profileImageUrl
     ){}
 }

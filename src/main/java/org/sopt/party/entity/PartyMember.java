@@ -68,11 +68,15 @@ public class PartyMember extends BaseEntity {
 			return;
 		}
 		this.leftAt = leftAt;
-		clearProfile();
+		clearProfileImages();
 	}
 
 	public void clearProfile() {
 		this.nickname = null;
+		clearProfileImages();
+	}
+
+	private void clearProfileImages() {
 		this.profileImageKey = null;
 		this.defaultCoordieImageKey = null;
 	}

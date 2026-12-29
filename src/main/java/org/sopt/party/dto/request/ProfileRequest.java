@@ -3,6 +3,7 @@ package org.sopt.party.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public record ProfileRequest(
         @NotBlank(message="닉네임은 필수입니다.")
@@ -12,6 +13,7 @@ public record ProfileRequest(
         @NotBlank(message="프로필 이미지는 필수입니다.")
         String profileImageKey,
         @NotBlank
+        @Schema(name = "defaultCoordieImageKey", description = "기본 코디 이미지 객체 키", example = "characters/default_2.png")
         String defaultCoordieImageKey
 ) {
     public ProfileRequest {

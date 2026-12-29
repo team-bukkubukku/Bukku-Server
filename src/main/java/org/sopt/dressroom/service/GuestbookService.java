@@ -107,6 +107,7 @@ public class GuestbookService {
 			guestbook.getId(),
 			author.getId(),
 			author.getNickname(),
+			author.getLeftAt() == null,
 			guestbook.getContent(),
 			isAuthor,
 			isAuthor || isMine,

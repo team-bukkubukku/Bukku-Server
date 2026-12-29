@@ -107,6 +107,7 @@ public class CoordieService {
 			imageStorageService.getImageUrl(coordie.getImageKey()),
 			creator.getId(),
 			creator.getNickname(),
+			creator.getLeftAt() == null,
 			isMine || creator.getUser().getId().equals(userId),
 			coordie.getCreatedAt()
 		);

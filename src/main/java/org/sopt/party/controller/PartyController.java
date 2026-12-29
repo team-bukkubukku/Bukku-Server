@@ -8,6 +8,7 @@ import org.sopt.party.dto.request.InvitationRequest;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.request.PartyNicknameRequest;
+import org.sopt.party.dto.request.ProfileUpdateRequest;
 import org.sopt.party.dto.response.*;
 import org.sopt.party.service.PartyService;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,18 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PartyController implements PartyControllerDocs {
     private final PartyService partyService;
+
+    @Override
+    public ResponseEntity<ApiResponse<Void>> updateProfile(
+        @AuthenticationPrincipal Long userId,
+        @PathVariable Long partyId,
+        @Valid @RequestBody ProfileUpdateRequest request
+    ) {
+        partyService.updateProfile(userId, partyId, request);
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(ApiResponse.success(SuccessCode.PARTY_PROFILE_UPDATED));
+    }
 
     @Override
     public ResponseEntity<ApiResponse<PartyCreateResponse>> create(

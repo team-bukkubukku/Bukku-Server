@@ -8,6 +8,7 @@ import org.sopt.party.dto.request.InvitationRequest;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.request.PartyNicknameRequest;
+import org.sopt.party.dto.request.ProfileUpdateRequest;
 import org.sopt.party.dto.response.*;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,27 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "파티", description = "파티 관련 API")
 @RequestMapping("/api/v1/parties")
 public interface PartyControllerDocs {
+
+    @Operation(
+        summary = "내 파티 프로필 수정",
+        description = "세 필드를 모두 전달합니다. 변경하지 않는 항목은 기존 값을 전달합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "프로필 수정 성공",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, examples = @ExampleObject(value = """
+                {"status":200,"code":"PARTY_PROFILE_UPDATED","message":"파티 프로필이 성공적으로 수정되었습니다.","data":null}
+                """))),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "요청값 검증 실패"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "인증 실패"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "파티 멤버 없음"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "파티 내 닉네임 중복")
+    })
+    @PatchMapping("/{partyId}/profile")
+    ResponseEntity<ApiResponse<Void>> updateProfile(
+        @Parameter(hidden = true) Long userId,
+        @PathVariable Long partyId,
+        @Valid @RequestBody ProfileUpdateRequest request
+    );
 
     @Operation(
         summary = "파티 생성",

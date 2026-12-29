@@ -1,5 +1,6 @@
 package org.sopt.party.service;
 
+import org.sopt.common.s3.service.ImageDeletionService;
 import org.sopt.common.s3.service.ImageStorageService;
 import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.dressroom.repository.GuestbookRepository;
@@ -7,6 +8,7 @@ import org.sopt.party.dto.request.InvitationRequest;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.request.PartyNicknameRequest;
+import org.sopt.party.dto.request.ProfileUpdateRequest;
 import org.sopt.party.dto.response.*;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
@@ -25,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,6 +40,27 @@ public class PartyService {
     private final GuestbookRepository guestbookRepository;
     private final CoordieRepository coordieRepository;
     private final ImageStorageService imageStorageService;
+    private final ImageDeletionService imageDeletionService;
+
+    @Transactional
+    public void updateProfile(Long userId, Long partyId, ProfileUpdateRequest request) {
+        PartyMember member = partyMemberRepository.findByParty_IdAndUser_IdAndLeftAtIsNull(partyId, userId)
+            .orElseThrow(PartyMemberNotFoundException::new);
+        if (partyMemberRepository.existsByParty_IdAndNicknameAndIdNotAndLeftAtIsNull(
+            partyId, request.nickname(), member.getId())) {
+            throw new DuplicateNicknameException();
+        }
+
+        String previousProfile = member.getProfileImageKey();
+        String previousCoordie = member.getDefaultCoordieImageKey();
+        member.updateProfile(request.nickname(), request.profileImageKey(), request.defaultCoordieImageKey());
+
+        Stream.of(previousProfile, previousCoordie)
+            .filter(key -> key != null && !key.isBlank())
+            .distinct()
+            .filter(key -> !key.equals(request.profileImageKey()) && !key.equals(request.defaultCoordieImageKey()))
+            .forEach(imageDeletionService::deleteImageAfterCommit);
+    }
 
     @Transactional
     public PartyCreateResponse create(Long userId, PartyCreateRequest request) {

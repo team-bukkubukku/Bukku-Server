@@ -3,6 +3,7 @@ package org.sopt.party.service;
 import org.sopt.common.s3.service.ImageStorageService;
 import org.sopt.dressroom.repository.CoordieRepository;
 import org.sopt.dressroom.repository.GuestbookRepository;
+import org.sopt.party.dto.request.InvitationRequest;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.request.PartyNicknameRequest;
@@ -95,6 +96,34 @@ public class PartyService {
                         imageStorageService.getImageUrl(m.getProfileImageKey())))
                 .toList();
         return new PartiesResponse.PartyInfo(party.getId(), party.getName(), me, others);
+    }
+    @Transactional(readOnly = true)
+    public InvitationResponse getInvitation(Long userId, InvitationRequest request) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        Party party = partyRepository.findByInviteCode(request.inviteCode())
+                .orElseThrow(PartyNotFound::new);
+        boolean alreadyJoined = partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId());
+        // 파티 멤버 정보 조회 -> 옷(가장 최신코디)
+        List<InvitationResponse.MemberImage> members = partyMemberRepository
+                .findInvitationMembers(  // 일단 파티 참여순
+                        party.getId(),
+                        userId,
+                        PageRequest.of(0, 4)
+                )
+                .stream()
+                .map(member -> new InvitationResponse.MemberImage(
+                        getCoordieImageUrl(member, userId)
+                ))
+                .toList();
+
+        long memberCount = partyMemberRepository.countByParty_IdAndLeftAtIsNull(party.getId());
+        return new InvitationResponse(
+                party.getName(),
+                Math.toIntExact(memberCount),
+                alreadyJoined,
+                alreadyJoined ? party.getId() : null,
+                members
+        );
     }
     @Transactional
     public PartyJoinResponse join(Long userId, PartyJoinRequest request) {

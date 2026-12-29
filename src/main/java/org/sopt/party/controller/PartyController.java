@@ -1,19 +1,18 @@
 package org.sopt.party.controller;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.party.code.SuccessCode;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
-import org.sopt.party.dto.response.PartiesResponse;
-import org.sopt.party.dto.response.PartyCreateResponse;
-import org.sopt.party.dto.response.PartyJoinResponse;
+import org.sopt.party.dto.request.PartyNicknameRequest;
+import org.sopt.party.dto.response.*;
 import org.sopt.party.service.PartyService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -24,7 +23,7 @@ public class PartyController implements PartyControllerDocs {
     @Override
     public ResponseEntity<ApiResponse<PartyCreateResponse>> create(
         @AuthenticationPrincipal Long userId,
-        @Valid @RequestBody PartyCreateRequest request
+        @RequestBody PartyCreateRequest request
     ) {
         PartyCreateResponse response = partyService.create(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -39,10 +38,49 @@ public class PartyController implements PartyControllerDocs {
     @Override
     public ResponseEntity<ApiResponse<PartyJoinResponse>> join(
             @AuthenticationPrincipal Long userId,
-            @Valid @RequestBody PartyJoinRequest request
+            @RequestBody PartyJoinRequest request
     ){
         PartyJoinResponse response = partyService.join(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(SuccessCode.PARTY_JOINED, response));
+    }
+    @Override
+    public ResponseEntity<ApiResponse<NicknameAvailabilityResponse>> checkNickname(
+            @AuthenticationPrincipal Long userId,
+            @ModelAttribute PartyNicknameRequest request
+    ){
+        NicknameAvailabilityResponse response = partyService.checkNickname(userId, request);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.NICKNAME_AVAILABILITY_CHECKED, response));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<InviteCodeResponse>> getInviteCode(
+            @AuthenticationPrincipal Long userId,
+            Long partyId
+    ){
+        InviteCodeResponse response = partyService.getInviteCode(userId, partyId);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.INVITECODE_RETREIVED, response));
+    }
+    @Override
+    public ResponseEntity<ApiResponse<PartyMemberResponse>> getMembers(
+            @AuthenticationPrincipal Long userId,
+            Long partyId,
+            int page,
+            int size
+    ){
+        PartyMemberResponse response = partyService.getMembers(userId, partyId, page, size);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.PARTY_MEMBERS_RETRIEVED, response));
+    }
+    @Override
+    public ResponseEntity<ApiResponse<Void>> deleteMember(
+            @AuthenticationPrincipal Long userId,
+            Long memberId
+    ){
+        partyService.deleteMember(userId, memberId);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.PARTY_MEMBER_LEFT));
     }
 }

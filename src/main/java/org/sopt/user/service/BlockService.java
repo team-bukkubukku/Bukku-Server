@@ -11,4 +11,9 @@ import lombok.RequiredArgsConstructor;
 public class BlockService {
 	private final BlockRepository blockRepository;
 
+	@Transactional(readOnly = true)
+	public boolean isBlockedBetween(Long userId, Long otherUserId) {
+		return blockRepository.findByBlockerIdAndBlockedId(userId, otherUserId).isPresent()
+			|| blockRepository.findByBlockerIdAndBlockedId(otherUserId, userId).isPresent();
+	}
 }

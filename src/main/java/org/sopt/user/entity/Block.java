@@ -1,14 +1,8 @@
 package org.sopt.user.entity;
 
+import jakarta.persistence.*;
 import org.sopt.common.entity.BaseEntity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Index;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -29,9 +23,17 @@ public class Block extends BaseEntity {
 	@JoinColumn(name = "blocked_id", nullable = false)
 	private User blocked;
 
+    @Column(name = "blocked_nickname", nullable = false, length = 10)
+    private String blockedNickname;
+
+    @Column(name = "blocked_party_name", nullable = false, length = 20)
+    private String blockedPartyName;
+
 	@Builder
-	public Block(User blocker, User blocked) {
+	public Block(User blocker, User blocked, String blockedNickname, String blockedPartyName) {
 		this.blocker = blocker;
 		this.blocked = blocked;
-	}
+        this.blockedNickname = blockedNickname;
+        this.blockedPartyName = blockedPartyName;
+    }
 }

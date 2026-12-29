@@ -1,23 +1,27 @@
 package org.sopt.party.service;
 
+import org.sopt.common.s3.service.ImageStorageService;
+import org.sopt.dressroom.repository.CoordieRepository;
+import org.sopt.dressroom.repository.GuestbookRepository;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
-import org.sopt.party.dto.response.PartiesResponse;
-import org.sopt.party.dto.response.PartyCreateResponse;
-import org.sopt.party.dto.response.PartyJoinResponse;
+import org.sopt.party.dto.request.PartyNicknameRequest;
+import org.sopt.party.dto.response.*;
 import org.sopt.party.entity.Party;
 import org.sopt.party.entity.PartyMember;
-import org.sopt.party.exception.AlreadyInPartyException;
-import org.sopt.party.exception.PartyNotFound;
+import org.sopt.party.exception.*;
 import org.sopt.party.generator.InviteCodeGenerator;
 import org.sopt.party.repository.PartyMemberRepository;
 import org.sopt.party.repository.PartyRepository;
 import org.sopt.user.entity.User;
 import org.sopt.user.exception.UserNotFoundException;
 import org.sopt.user.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -29,10 +33,13 @@ public class PartyService {
     private final InviteCodeGenerator inviteCodeGenerator;
     private final PartyMemberRepository partyMemberRepository;
     private final UserRepository userRepository;
+    private final GuestbookRepository guestbookRepository;
+    private final CoordieRepository coordieRepository;
+    private final ImageStorageService imageStorageService;
 
     @Transactional
     public PartyCreateResponse create(Long userId, PartyCreateRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdAndDeletedAtIsNull(userId)
             .orElseThrow(UserNotFoundException::new);
 
         Party party = partyRepository.save(Party.builder()
@@ -50,10 +57,9 @@ public class PartyService {
 
         return new PartyCreateResponse(party.getId(), party.getInviteCode());
     }
-
     @Transactional(readOnly = true)
     public PartiesResponse getParties(Long userId) {
-        if(!userRepository.existsById(userId)){ throw new UserNotFoundException(); }
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
         // 사용자가 참여 중인 party member 리스트 조회
         List<PartyMember> myParties = partyMemberRepository.findAllByUser_IdAndLeftAtIsNullOrderByCreatedAtDescIdDesc(userId);
         if(myParties.isEmpty()){
@@ -80,16 +86,19 @@ public class PartyService {
                 mine.getUser().getId(),
                 mine.getId(),
                 mine.getNickname(),
-                mine.getProfileImageKey()
+                imageStorageService.getImageUrl(mine.getProfileImageKey())
         );
         List<PartiesResponse.MemberInfo> others = otherMembers.stream()
-                .map(m -> new PartiesResponse.MemberInfo(m.getUser().getId(), m.getId(), m.getProfileImageKey()))
+                .map(m -> new PartiesResponse.MemberInfo(
+                        m.getUser().getId(),
+                        m.getId(),
+                        imageStorageService.getImageUrl(m.getProfileImageKey())))
                 .toList();
         return new PartiesResponse.PartyInfo(party.getId(), party.getName(), me, others);
     }
     @Transactional
     public PartyJoinResponse join(Long userId, PartyJoinRequest request) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdAndDeletedAtIsNull(userId)
                 .orElseThrow(UserNotFoundException::new);
         // 초대 코드로 파티 찾기
         Party party = partyRepository.findByInviteCode(request.inviteCode())
@@ -98,6 +107,10 @@ public class PartyService {
         if(partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId())){
             throw new AlreadyInPartyException();
         }
+        // 닉네임 중복 확인
+        if(partyMemberRepository.existsByParty_IdAndNicknameAndLeftAtIsNull(party.getId(), request.profile().nickname())){
+            throw new DuplicateNicknameException();
+        }
         PartyMember member = partyMemberRepository.save(PartyMember.builder()
                 .party(party)
                 .user(user)
@@ -105,6 +118,73 @@ public class PartyService {
                 .profileImageKey(request.profile().profileImageKey())
                 .defaultCoordieImageKey(request.profile().defaultCoordieImageKey())
                 .build());
-        return new PartyJoinResponse(userId ,party.getName(), member.getId());
+        return new PartyJoinResponse(party.getId(),party.getName(), member.getId());
+    }
+    @Transactional(readOnly = true)
+    public NicknameAvailabilityResponse checkNickname(Long userId, PartyNicknameRequest request) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        Party party = partyRepository.findByInviteCode(request.inviteCode())
+                .orElseThrow(PartyNotFound::new);
+        boolean avaliable = !partyMemberRepository.existsByParty_IdAndNicknameAndLeftAtIsNull(party.getId(), request.nickname());
+        return new NicknameAvailabilityResponse(avaliable);
+    }
+
+    @Transactional(readOnly = true)
+    public InviteCodeResponse getInviteCode(Long userId, Long partyId) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        PartyMember member = partyMemberRepository.findByParty_IdAndUser_IdAndLeftAtIsNull(partyId, userId)
+                .orElseThrow(PartyMemberNotFoundException::new);
+        return new InviteCodeResponse(member.getParty().getInviteCode());
+
+    }
+    @Transactional(readOnly = true)
+    public PartyMemberResponse getMembers(Long userId, Long partyId, int page, int size) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        PartyMember me = partyMemberRepository.findByParty_IdAndUser_IdAndLeftAtIsNull(partyId,userId)
+                .orElseThrow(PartyMemberNotFoundException::new);
+        Page<PartyMember> result = partyMemberRepository.findVisibleMembers(partyId, userId, PageRequest.of(page, size));
+
+        List<PartyMemberResponse.MemberDetail> members = result.getContent().stream()
+                .map(m -> new PartyMemberResponse.MemberDetail(
+                        m.getId(),
+                        m.getNickname(),
+                        getCoordieImageUrl(m, userId),
+                        m.getId().equals(me.getId())))
+                .toList();
+        return new PartyMemberResponse(
+                partyId,
+                me.getParty().getName(),
+                partyMemberRepository.countByParty_IdAndLeftAtIsNull(partyId),   // 차단자 수 포함
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalPages(),
+                result.hasNext(),
+                members
+        );
+    }
+    private String getCoordieImageUrl(PartyMember member, Long userId) {
+        String imageKey = coordieRepository
+                .findLatestVisibleImageKeys(member.getId(), userId, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .orElse(member.getDefaultCoordieImageKey());
+        return imageStorageService.getImageUrl(imageKey);
+    }
+    @Transactional
+    public void deleteMember(Long userId, Long memberId) {
+        if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
+        // 파티 멤버 존재하는지 확인
+        PartyMember member = partyMemberRepository.findById(memberId)
+                .orElseThrow(PartyMemberNotFoundException::new);
+        if(!member.getUser().getId().equals(userId)){  // 나가려는 대상이 본인인지
+            throw new PartyMemberNotFoundException();
+        }
+        if (member.getLeftAt() != null) {  // 이미 나간 파티
+            throw new AlreadyLeftPartyException();
+        }
+        // 받은 코디 + 방명록 삭제
+        coordieRepository.deleteByTargetUserId(userId);
+        guestbookRepository.deleteByTargetId(memberId);
+        member.leave(LocalDateTime.now());
     }
 }

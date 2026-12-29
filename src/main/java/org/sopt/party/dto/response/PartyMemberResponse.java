@@ -15,7 +15,8 @@ public record PartyMemberResponse(
     public record MemberDetail(
             Long memberId,
             String nickname,
-            String imageUrl,
+            String recentCoordieImageUrl,
+            String defaultCoordieImageUrl,
             boolean isMe
     ){}
 }

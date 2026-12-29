@@ -57,6 +57,12 @@ public class PartyMember extends BaseEntity {
 		this.defaultCoordieImageKey = defaultCoordieImageKey;
 	}
 
+	public void updateProfile(String nickname, String profileImageKey, String defaultCoordieImageKey) {
+		this.nickname = nickname;
+		this.profileImageKey = profileImageKey;
+		this.defaultCoordieImageKey = defaultCoordieImageKey;
+	}
+
 	public void leave(LocalDateTime leftAt) {
 		if (this.leftAt != null) {
 			return;

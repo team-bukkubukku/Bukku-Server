@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum SuccessCode implements ResultCode {
+    PARTY_PROFILE_UPDATED(HttpStatus.OK, "파티 프로필이 수정되었습니다."),
     PARTY_CREATED(HttpStatus.CREATED, "파티가 성공적으로 생성되었습니다."),
     PARTIES_RETRIEVED(HttpStatus.OK, "파티 목록이 성공적으로 조회되었습니다."),
     PARTY_INVITATION_RETRIEVED(HttpStatus.OK, "파티 초대장을 조회했습니다."),

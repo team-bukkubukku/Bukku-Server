@@ -16,6 +16,8 @@ public interface PartyMemberRepository extends JpaRepository<PartyMember, Long> 
     List<PartyMember> findAllByUser_IdAndLeftAtIsNullOrderByCreatedAtDescIdDesc(Long userId);
 
     List<PartyMember> findAllByParty_IdInAndUser_IdNotAndLeftAtIsNullOrderByCreatedAtDescIdDesc(List<Long> partyIds, Long userId);
+    boolean existsByParty_IdAndNicknameAndIdNotAndLeftAtIsNull(Long partyId, String nickname, Long memberId);
+
     boolean existsByParty_IdAndNicknameAndLeftAtIsNull(Long partyId, String nickname);
 
     boolean existsByUser_IdAndParty_IdAndLeftAtIsNull(Long userId, Long partyId);

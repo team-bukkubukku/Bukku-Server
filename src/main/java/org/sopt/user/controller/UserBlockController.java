@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.sopt.user.code.SuccessCode;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.user.dto.request.UserBlockRequest;
+import org.sopt.user.dto.response.BlockedUsersResponse;
 import org.sopt.user.dto.response.UserBlockResponse;
 import org.sopt.user.service.UserBlockService;
 import org.springframework.http.HttpStatus;
@@ -36,5 +37,16 @@ public class UserBlockController implements UserBlockControllerDocs {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(ApiResponse.success(SuccessCode.USER_UNBLOCKED));
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<BlockedUsersResponse>> getBlockedUsers(
+        @AuthenticationPrincipal Long userId
+    ) {
+        BlockedUsersResponse response = userBlockService.getBlockedUsers(userId);
+
+        return ResponseEntity
+            .status(HttpStatus.OK)
+            .body(ApiResponse.success((SuccessCode.BLOCKED_USERS_FOUND), response));
     }
 }

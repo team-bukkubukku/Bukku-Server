@@ -7,9 +7,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.user.dto.request.UserBlockRequest;
+import org.sopt.user.dto.response.BlockedUsersResponse;
 import org.sopt.user.dto.response.UserBlockResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -47,5 +49,10 @@ public interface UserBlockControllerDocs {
     ResponseEntity<ApiResponse<Void>> unblock(
             @Parameter(hidden = true) Long userId,
             @Valid @RequestBody UserBlockRequest request
+    );
+
+    @GetMapping("blocks")
+    ResponseEntity<ApiResponse<BlockedUsersResponse>> getBlockedUsers(
+        @Parameter(hidden = true) Long userId
     );
 }

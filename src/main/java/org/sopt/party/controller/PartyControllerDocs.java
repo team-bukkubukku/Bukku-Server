@@ -291,21 +291,21 @@ public interface PartyControllerDocs {
                                                 {
                                                     "memberId": 11,
                                                     "nickname": "이수",
-                                                    "imageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/images/coordie-2.png",
+                                                    "recentCoordieImageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/images/coordie-2.png",
                                                     "defaultCoordieImageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/characters/default_2.png",
                                                     "isMe": true
                                                 },
                                                 {
                                                     "memberId": 12,
                                                     "nickname": "승희",
-                                                    "imageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/images/coordie-2.png",
+                                                    "recentCoordieImageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/images/coordie-2.png",
                                                     "defaultCoordieImageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/characters/default_2.png",
                                                     "isMe": false
                                                 },
                                                 {
                                                     "memberId": 13,
                                                     "nickname": "현준",
-                                                    "imageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/images/coordie-2.png",
+                                                    "recentCoordieImageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/images/coordie-2.png",
                                                     "defaultCoordieImageUrl": "https://bukku-s3-bucket.s3.ap-northeast-2.amazonaws.com/characters/default_2.png",
                                                     "isMe": false
                                                 }

@@ -185,6 +185,8 @@ public interface PartyControllerDocs {
                                       "data": {
                                         "partyName": "부꾸부꾸 서버팟",
                                         "memberCount": 3,
+                                        "alreadyJoined": false,
+                                        "partyId": null,
                                         "members": [
                                           {
                                     	      "imageUrl": "https://cdn.example.com/characters/1.png"

@@ -102,9 +102,7 @@ public class PartyService {
         if(!userRepository.existsByIdAndDeletedAtIsNull(userId)){throw new UserNotFoundException();}
         Party party = partyRepository.findByInviteCode(request.inviteCode())
                 .orElseThrow(PartyNotFound::new);
-        if(partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId())){
-            throw new AlreadyInPartyException(party.getId());
-        }
+        boolean alreadyJoined = partyMemberRepository.existsByUser_IdAndParty_IdAndLeftAtIsNull(userId, party.getId());
         // 파티 멤버 정보 조회 -> 옷(가장 최신코디)
         List<InvitationResponse.MemberImage> members = partyMemberRepository
                 .findInvitationMembers(  // 일단 파티 참여순
@@ -122,6 +120,8 @@ public class PartyService {
         return new InvitationResponse(
                 party.getName(),
                 Math.toIntExact(memberCount),
+                alreadyJoined,
+                alreadyJoined ? party.getId() : null,
                 members
         );
     }

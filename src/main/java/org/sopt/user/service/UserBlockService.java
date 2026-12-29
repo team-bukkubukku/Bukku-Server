@@ -1,9 +1,11 @@
 package org.sopt.user.service;
 
 import lombok.RequiredArgsConstructor;
+
 import org.sopt.party.entity.PartyMember;
-import org.sopt.party.exception.PartyMemberNotFoundException;
 import org.sopt.party.repository.PartyMemberRepository;
+import org.sopt.user.dto.response.BlockedUsersResponse;
+import org.sopt.party.exception.PartyMemberNotFoundException;
 import org.sopt.user.dto.response.UserBlockResponse;
 import org.sopt.user.entity.Block;
 import org.sopt.user.entity.User;
@@ -15,6 +17,7 @@ import org.sopt.user.repository.BlockRepository;
 import org.sopt.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -22,7 +25,7 @@ import java.util.Objects;
 public class UserBlockService {
     private final UserRepository userRepository;
     private final BlockRepository blockRepository;
-    private final PartyMemberRepository partyMemberRepository;
+	private final PartyMemberRepository partyMemberRepository;
 
     @Transactional
     public UserBlockResponse block(Long userId, Long blockedMemberId) {
@@ -61,5 +64,24 @@ public class UserBlockService {
         Block block = blockRepository.findByBlockerIdAndBlockedId(userId, blockedUserId)
                 .orElseThrow(BlockNotFound::new);
         blockRepository.delete(block);
+    }
+
+    @Transactional(readOnly = true)
+    public BlockedUsersResponse getBlockedUsers(Long userId) {
+        if (!userRepository.existsByIdAndDeletedAtIsNull(userId)) {
+            throw new UserNotFoundException();
+        }
+
+        List<BlockedUsersResponse.BlockedUserInfo> blockedUsers =
+                blockRepository.findAllByBlockerIdOrderByCreatedAtDescIdDesc(userId)
+                        .stream()
+                        .map(block -> new BlockedUsersResponse.BlockedUserInfo(
+                                block.getBlocked().getId(),
+                                block.getBlockedPartyName(),
+                                block.getBlockedNickname()
+                        ))
+                        .toList();
+
+        return new BlockedUsersResponse(blockedUsers);
     }
 }

@@ -17,8 +17,10 @@ public record CoordieListResponse(
 		String title,
 		String imageUrl,
 		Long creatorMemberId,
-		@Schema(description = "만든 사람 닉네임. 파티를 나간 사용자는 null입니다.", nullable = true)
+		@Schema(description = "만든 사람 닉네임. 회원 탈퇴 시 null입니다.", nullable = true)
 		String creatorName,
+		@Schema(description = "만든 사람이 현재 파티에 참여 중인지 여부")
+		boolean isCreatorInParty,
 		boolean isDeletable,
 		@JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime createdAt
 	) {

@@ -149,6 +149,7 @@ public class PartyService {
                         m.getId(),
                         m.getNickname(),
                         getCoordieImageUrl(m, userId),
+                        imageStorageService.getImageUrl(m.getDefaultCoordieImageKey()),
                         m.getId().equals(me.getId())))
                 .toList();
         return new PartyMemberResponse(

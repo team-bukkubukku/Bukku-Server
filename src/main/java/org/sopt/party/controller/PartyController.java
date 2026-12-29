@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
 import org.sopt.common.response.ApiResponse;
 import org.sopt.party.code.SuccessCode;
+import org.sopt.party.dto.request.InvitationRequest;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.request.PartyNicknameRequest;
@@ -34,6 +35,15 @@ public class PartyController implements PartyControllerDocs {
         PartiesResponse response = partyService.getParties(userId);
         return ResponseEntity.status(HttpStatus.OK)
                 .body(ApiResponse.success(SuccessCode.PARTIES_RETRIEVED, response));
+    }
+    @Override
+    public ResponseEntity<ApiResponse<InvitationResponse>> getInvitation(
+            @AuthenticationPrincipal Long userId,
+            @ModelAttribute InvitationRequest request
+    ){
+        InvitationResponse response = partyService.getInvitation(userId, request);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(ApiResponse.success(SuccessCode.PARTY_INVITATION_RETRIEVED, response));
     }
     @Override
     public ResponseEntity<ApiResponse<PartyJoinResponse>> join(

@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.sopt.common.response.ApiResponse;
+import org.sopt.party.dto.request.InvitationRequest;
 import org.sopt.party.dto.request.PartyCreateRequest;
 import org.sopt.party.dto.request.PartyJoinRequest;
 import org.sopt.party.dto.request.PartyNicknameRequest;
@@ -165,6 +166,36 @@ public interface PartyControllerDocs {
     )
     @GetMapping()
     ResponseEntity<ApiResponse<PartiesResponse>> getParties(@Parameter(hidden = true) Long userId);
+
+    @Operation(
+            summary = "파티 초대장 확인",
+            description = "사용자가 초대코드를 통해 참여하려는 파티 정보를 조회합니다."
+    )
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "파티 초대장 조회 성공",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = PartyCreatedBody.class),
+                    examples = @ExampleObject(name = "조회 성공", value = """
+                            {
+                                "status": 201,
+                                "code": "PARTY_JOINED",
+                                "message": "파티에 참여하였습니다.",
+                                "data": {
+                                  "partyId": 1,
+                                  "partyName": "부꾸부꾸 서퍼팟",
+                                  "memberId": 2
+                                }
+                              }
+                    """)
+            )
+    )
+    @GetMapping("/invitation")
+    ResponseEntity<ApiResponse<InvitationResponse>> getInvitation(
+            @Parameter(hidden = true) Long userId,
+            @ModelAttribute InvitationRequest request
+    );
 
     @Operation(
             summary = "파티 참여",

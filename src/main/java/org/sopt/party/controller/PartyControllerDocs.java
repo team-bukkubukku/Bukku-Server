@@ -179,15 +179,25 @@ public interface PartyControllerDocs {
                     schema = @Schema(implementation = PartyCreatedBody.class),
                     examples = @ExampleObject(name = "조회 성공", value = """
                             {
-                                "status": 201,
-                                "code": "PARTY_JOINED",
-                                "message": "파티에 참여하였습니다.",
-                                "data": {
-                                  "partyId": 1,
-                                  "partyName": "부꾸부꾸 서퍼팟",
-                                  "memberId": 2
-                                }
-                              }
+                                      "status": 200,
+                                      "code": "PARTY_INVITATION_RETRIEVED",
+                                      "message": "파티 초대장을 조회했습니다.",
+                                      "data": {
+                                        "partyName": "부꾸부꾸 서버팟",
+                                        "memberCount": 3,
+                                        "members": [
+                                          {
+                                    	      "imageUrl": "https://cdn.example.com/characters/1.png"
+                                          },
+                                          {
+                                    	      "imageUrl": "https://cdn.example.com/characters/2.png"
+                                    	      },
+                                          {
+                                    	      "imageUrl": "https://cdn.example.com/characters/3.png"
+                                    	      }
+                                        ]
+                                      }
+                                    }
                     """)
             )
     )

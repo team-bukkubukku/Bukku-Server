@@ -8,6 +8,11 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
+  data:
+    redis:
+      host: redis
+      port: 6379
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -24,3 +29,35 @@ app:
   s3:
     bucket: ${AWS_S3_BUCKET}
     region: ${AWS_REGION}
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: org.bukku
+  access-token-expiry-ms: 14400000
+  refresh-token-expiry-ms: 2592000000
+
+oidc:
+  properties:
+    apple:
+      jwk-set-uri: https://appleid.apple.com/auth/keys
+      issuer: https://appleid.apple.com
+      client-id: ${APPLE_CLIENT_ID}
+    google:
+      jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+      issuer: https://accounts.google.com
+      client-id: ${GOOGLE_CLIENT_ID}
+
+oauth:
+  providers:
+    apple:
+      token-uri: https://appleid.apple.com/auth/token
+      revoke-uri: https://appleid.apple.com/auth/revoke
+      audience: https://appleid.apple.com
+      client-id: ${APPLE_CLIENT_ID}
+      team-id: ${APPLE_TEAM_ID}
+      key-id: ${APPLE_KEY_ID}
+      private-key: ${APPLE_PRIVATE_KEY}
+
+member:
+  oauth-credential:
+    encryption-key: ${CREDENTIAL_ENCRYPT_KEY}

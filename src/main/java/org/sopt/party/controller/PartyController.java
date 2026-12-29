@@ -12,9 +12,7 @@ import org.sopt.party.service.PartyService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -49,7 +47,7 @@ public class PartyController implements PartyControllerDocs {
     @Override
     public ResponseEntity<ApiResponse<NicknameAvailabilityResponse>> checkNickname(
             @AuthenticationPrincipal Long userId,
-            @RequestBody PartyNicknameRequest request
+            @ModelAttribute PartyNicknameRequest request
     ){
         NicknameAvailabilityResponse response = partyService.checkNickname(userId, request);
         return ResponseEntity.status(HttpStatus.OK)

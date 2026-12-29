@@ -238,7 +238,7 @@ public interface PartyControllerDocs {
     @GetMapping("/nickname")
     ResponseEntity<ApiResponse<NicknameAvailabilityResponse>> checkNickname(
             @Parameter(hidden = true) Long userId,
-            @Valid @RequestBody PartyNicknameRequest request
+            @Valid @ModelAttribute PartyNicknameRequest request
     );
 
     @Operation(

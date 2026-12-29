@@ -7,7 +7,7 @@ public record BlockedUsersResponse(
 ) {
 	public record BlockedUserInfo(
 		Long userId,
-		String nickname,
-        String profileImageUrl
+		String partyName,
+		String nickname
 	) {}
 }

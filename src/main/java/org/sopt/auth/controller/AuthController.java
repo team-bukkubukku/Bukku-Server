@@ -11,7 +11,6 @@ import org.sopt.common.response.ApiResponse;
 import org.sopt.common.util.TokenExtractor;
 import org.sopt.auth.exception.InvalidTokenException;
 import org.sopt.common.util.TokenHasher;
-import org.sopt.user.service.UserService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -75,9 +74,7 @@ public class AuthController {
 		@Valid @RequestBody WithdrawRequest request
 	) {
 		String accessTokenHash = TokenHasher.hash(TokenExtractor.extract(accessTokenWithBearer));
-		String refreshTokenHash = TokenHasher.hash(request.refreshToken());
-
-		authService.withdraw(userId, accessTokenHash, refreshTokenHash);
+		authService.withdraw(userId, accessTokenHash, request.refreshToken());
 
 		return ResponseEntity
 			.status(HttpStatus.OK)

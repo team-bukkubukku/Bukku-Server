@@ -19,6 +19,10 @@ public class RefreshTokenRepository {
 		redisTemplate.opsForValue().set(TokenHasher.hash(token), VALID_VALUE, ttl);
 	}
 
+	public boolean isValidHash(String tokenHash) {
+		return VALID_VALUE.equals(redisTemplate.opsForValue().get(tokenHash));
+	}
+
 	public boolean deleteIfExists(String token) {
 		return Boolean.TRUE.equals(redisTemplate.delete(TokenHasher.hash(token)));
 	}

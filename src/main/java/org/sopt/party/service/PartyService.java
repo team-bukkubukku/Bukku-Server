@@ -237,7 +237,7 @@ public class PartyService {
             throw new AlreadyLeftPartyException();
         }
         // 받은 코디 + 방명록 삭제
-        coordieRepository.deleteByTargetUserId(userId);
+        coordieRepository.deleteByTargetUserId(memberId);
         guestbookRepository.deleteByTargetId(memberId);
         member.leave(LocalDateTime.now());
     }

@@ -17,6 +17,7 @@ import org.sopt.auth.oidc.OidcJwtDecoder.DecodedOidcUser;
 import org.sopt.auth.repository.RefreshTokenRepository;
 import org.sopt.auth.repository.TokenBlacklistRepository;
 import org.sopt.auth.type.OAuthProvider;
+import org.sopt.common.util.TokenHasher;
 import org.sopt.party.service.PartyMemberService;
 import org.sopt.user.dto.response.TokenClaimsResult;
 import org.sopt.user.entity.ReportTargetType;
@@ -110,7 +111,17 @@ public class AuthService {
 	}
 
 	@Transactional
-	public void withdraw(Long userId, String accessTokenHash, String refreshTokenHash) {
+	public void withdraw(Long userId, String accessTokenHash, String refreshToken) {
+		Claims refreshClaims = jwtProcessor.validate(refreshToken);
+		if (jwtProcessor.extractTokenType(refreshClaims) != TokenType.REFRESH
+			|| !userId.equals(jwtProcessor.extractUserId(refreshClaims))) {
+			throw new InvalidTokenException();
+		}
+		String refreshTokenHash = TokenHasher.hash(refreshToken);
+		if (!refreshTokenRepository.isValidHash(refreshTokenHash)) {
+			throw new InvalidTokenException();
+		}
+
 		User user = userRepository.findByIdAndDeletedAtIsNull(userId)
 			.orElseThrow(UserNotFoundException::new);
 
